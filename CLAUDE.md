@@ -8,6 +8,8 @@ TriageDesk: Python IT-ticket triage agent (coordinator + subagents + two mock MC
 - Tests (offline, no API): `pytest -q`
 - Lint/format: `ruff check . && ruff format .`
 - Hello MCP client: `python mcp_servers/hello_client.py`
+- Triage one ticket / a batch (calls the API): `python -m src.cli triage examples/tickets/phishing.json --trace`, `python -m src.cli batch --split dev`
+- Live pipeline smoke (a few cents): `python scripts/smoke_pipeline.py`
 - Evals (calls the API, costs money): `python evals/run_evals.py` (from Day 10)
 
 ## Architecture rules

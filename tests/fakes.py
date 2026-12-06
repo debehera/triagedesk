@@ -146,3 +146,64 @@ class FakeHub:
         if isinstance(answer, list):
             return answer.pop(0) if len(answer) > 1 else answer[0]
         return answer
+
+
+# ---------- whole-pipeline scripting (Day 8) ----------
+# A triage run makes model calls in a fixed order: classifier, diagnostics (one call per turn
+# plus a final "DONE"), resolver. FakeLLM plays them back in that order whatever the role.
+
+WRITE_OK = {
+    "update_ticket": ok({"ticket_id": "T", "status": "resolved"}),
+    "add_comment": ok({"ticket_id": "T", "comment_id": "C-0001"}),
+}
+
+
+def classification_response(
+    category: str = "vpn_network",
+    severity: str = "P3",
+    confidence: float = 0.9,
+    risk_flags: tuple[str, ...] = (),
+) -> LLMResponse:
+    return forced_tool_response(
+        "submit_classification",
+        {
+            "category": category,
+            "severity": severity,
+            "confidence": confidence,
+            "affected_system": "test system",
+            "summary": "Test summary.",
+            "risk_flags": list(risk_flags),
+        },
+    )
+
+
+def resolution_response(
+    outcome: str = "AUTO_RESOLVED",
+    steps: tuple[str, ...] = ("Restart the VPN client.", "Sign in again."),
+    kb: str | None = "KB-003",
+    confidence: float = 0.9,
+    handoff: str | None = None,
+) -> LLMResponse:
+    return forced_tool_response(
+        "submit_resolution",
+        {
+            "proposed_outcome": outcome,
+            "requester_steps": list(steps),
+            "kb_article_id": kb,
+            "handoff_summary": handoff,
+            "confidence": confidence,
+        },
+    )
+
+
+def diagnostics_script(*turns: list[tuple[str, dict[str, Any]]]) -> list[LLMResponse]:
+    """One model turn per list of tool calls, then the closing DONE turn."""
+    return [tool_use_response(list(turn)) for turn in turns] + [text_response("DONE")]
+
+
+def pipeline_script(
+    classification: LLMResponse,
+    diagnostics: list[LLMResponse],
+    resolution: LLMResponse | None,
+) -> list[LLMResponse]:
+    return [classification, *diagnostics, *([resolution] if resolution else [])]

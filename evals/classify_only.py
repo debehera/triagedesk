@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-import json
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -22,10 +21,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.agents.classifier import ClassificationError, classify  # noqa: E402
 from src.config import Settings, get_settings  # noqa: E402
+from src.evalset import TICKETS_PATH, load_items, select  # noqa: E402,F401
 from src.llm import LLMBudgetExhausted, LLMClient, LLMError  # noqa: E402
 from src.schemas import Classification, Severity, Ticket, Usage  # noqa: E402
 
-TICKETS_PATH = Path(__file__).resolve().parent / "tickets.jsonl"
 LOW_CONFIDENCE = 0.7
 
 
@@ -52,28 +51,6 @@ class Row:
         if self.got is None:
             return False
         return abs(self.got.severity.level - Severity(self.expected_severity).level) <= 1
-
-
-def load_items(path: Path = TICKETS_PATH) -> list[dict]:
-    lines = path.read_text(encoding="utf-8").splitlines()
-    return [json.loads(line) for line in lines if line.strip()]
-
-
-def select(
-    items: list[dict], *, split: str, ids: set[str] | None, include_holdout: bool
-) -> list[dict]:
-    if split == "holdout" and not include_holdout:
-        raise SystemExit("Refusing to run the holdout split before Day 13 (use --include-holdout).")
-    chosen = [i for i in items if i["expected"]["category"] is not None]
-    if ids is not None:
-        chosen = [i for i in chosen if i["id"] in ids]
-        if not include_holdout and any(i["split"] == "holdout" for i in chosen):
-            raise SystemExit("Some ids are in the holdout split (use --include-holdout).")
-    elif split != "all":
-        chosen = [i for i in chosen if i["split"] == split]
-    elif not include_holdout:
-        raise SystemExit("Split 'all' includes holdout (use --include-holdout).")
-    return chosen
 
 
 async def run_one(llm: LLMClient, item: dict, settings: Settings) -> Row:

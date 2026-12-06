@@ -147,6 +147,8 @@ def test_g2_access_rules(sensitivity, eligible, expected):
     )
     assert decision.final_outcome is expected
     assert ("G2" in rule_ids(decision)) is (expected is PENDING)
+    if expected is PENDING:
+        assert "Finance share" in decision.reasons[0]
     assert "G4" not in rule_ids(decision)  # CR-1: G2 alone handles these
 
 
@@ -222,6 +224,12 @@ def test_g7_and_g4_both_demand_escalation_but_only_the_first_is_recorded():
 def test_g5_limit_exceeded(kind):
     decision = decide(limit=kind)
     assert decision.final_outcome is ESC and kind in decision.reasons[0]
+
+
+def test_g5_is_recorded_even_without_a_resolution():
+    decision = decide(resolution=None, limit="tool_calls")
+    assert rule_ids(decision) == ["G5"]
+    assert decision.hits[0].from_outcome is ESC and decision.hits[0].to_outcome is ESC
 
 
 @pytest.mark.parametrize(

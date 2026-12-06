@@ -203,11 +203,23 @@ async def test_spend_limit_is_not_retried():
     assert len(messages.calls) == 1 and sleeps == []
 
 
-async def test_other_bad_requests_are_not_retried_and_do_not_leak_details():
-    llm, messages, _ = make_llm([status_error(anthropic.BadRequestError, 400, "secret detail")])
+async def test_bad_requests_are_not_retried_and_show_the_api_explanation():
+    message = "tools.0.input_schema: not valid"
+    llm, messages, _ = make_llm([status_error(anthropic.BadRequestError, 400, message)])
     with pytest.raises(LLMRequestError) as info:
         await call(llm)
-    assert "secret" not in str(info.value) and len(messages.calls) == 1
+    assert str(info.value) == f"request rejected (HTTP 400): {message}"
+    assert len(messages.calls) == 1
+
+
+async def test_rejection_text_redacts_key_like_strings_and_is_capped():
+    key = "sk-ant-api03-" + "A1b2C3d4" * 6
+    llm, _, _ = make_llm([status_error(anthropic.BadRequestError, 400, f"bad {key} " + "x" * 500)])
+    with pytest.raises(LLMRequestError) as info:
+        await call(llm)
+    text = str(info.value)
+    assert key not in text and "[REDACTED]" in text
+    assert len(text) <= len("request rejected (HTTP 400): ") + 300
 
 
 async def test_authentication_errors_fail_fast():

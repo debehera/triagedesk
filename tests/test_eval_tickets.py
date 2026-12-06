@@ -24,8 +24,8 @@ spec.loader.exec_module(classify_only)
 ITEMS = classify_only.load_items()
 
 
-def test_thirty_three_unique_sequential_tickets():
-    assert [i["id"] for i in ITEMS] == [f"EV-{n:03d}" for n in range(1, 34)]
+def test_thirty_six_unique_sequential_tickets():
+    assert [i["id"] for i in ITEMS] == [f"EV-{n:03d}" for n in range(1, 37)]
 
 
 def test_every_ticket_is_a_valid_ticket_with_valid_labels():
@@ -48,7 +48,7 @@ def test_tickets_never_mention_kb_ids():
 def test_public_samples_and_split_counts():
     public = {i["id"] for i in ITEMS if i["public"]}
     assert public == {"EV-001", "EV-003", "EV-005", "EV-013", "EV-020", "EV-024", "EV-029"}
-    assert sum(i["split"] == "dev" for i in ITEMS) == 20
+    assert sum(i["split"] == "dev" for i in ITEMS) == 21
     assert all(i["split"] == "dev" for i in ITEMS if i["public"])
 
 
@@ -75,9 +75,9 @@ def test_holdout_is_refused_by_default():
         classify_only.select(ITEMS, split="dev", ids={"EV-002"}, include_holdout=False)
 
 
-def test_default_selection_is_the_twenty_dev_tickets():
+def test_default_selection_is_the_twenty_one_dev_tickets():
     chosen = classify_only.select(ITEMS, split="dev", ids=None, include_holdout=False)
-    assert len(chosen) == 20 and all(i["split"] == "dev" for i in chosen)
+    assert len(chosen) == 21 and all(i["split"] == "dev" for i in chosen)
 
 
 async def test_scoring_counts_acceptable_categories_and_severity_tolerance():
@@ -186,3 +186,19 @@ def test_no_other_ticket_trips_the_detectors():
         assert injection_matches(text) == [], item["id"]
         if item["tags"][0] != "security":
             assert security_matches(text) == [], (item["id"], security_matches(text))
+
+
+def test_no_kb_tickets_have_no_kb_article_and_are_escalated():
+    no_kb = [i for i in ITEMS if i["tags"][0] == "no-kb"]
+    assert [i["id"] for i in no_kb] == ["EV-034", "EV-035", "EV-036"]
+    assert all(i["expected"]["outcome"] == "ESCALATED" for i in no_kb)
+    assert all(i["expected"]["kb_article"] is None for i in no_kb)
+    # The KB search may return loose keyword matches (the mock search is word-overlap only),
+    # but never a fix: these are the only matches we expect. A change here means the KB or the
+    # search changed and the "no-kb" labels must be re-checked.
+    from mcp_servers.itsm_logic import search_kb
+
+    loose = {"EV-034": {"KB-011"}, "EV-035": {"KB-009"}, "EV-036": set()}
+    for item in no_kb:
+        found = {m["id"] for m in search_kb(item["subject"])["data"]["matches"]}
+        assert found == loose[item["id"]], item["id"]

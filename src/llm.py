@@ -38,6 +38,20 @@ class LLMRequestError(LLMError):
     """The request itself was rejected (bad key, invalid request). Retrying cannot help."""
 
 
+def _rejection_text(exc: anthropic.APIStatusError) -> str:
+    """'request rejected (HTTP 400): <the API's own explanation>', redacted and capped.
+
+    The API says WHICH field it dislikes (for example 'tools.0.input_schema: ...'). It never
+    contains our key, but the text still goes through the secret redactor, and it is capped.
+    """
+    from src.safety import redact_secrets
+
+    detail = " ".join(str(getattr(exc, "message", "") or "").split())
+    detail = redact_secrets(detail)[:300]
+    base = f"request rejected (HTTP {exc.status_code})"
+    return f"{base}: {detail}" if detail else base
+
+
 # ---------- response types (blueprint B4) ----------
 
 
@@ -186,7 +200,7 @@ class AnthropicLLM:
                     last_error = exc  # "overloaded" and other server-side failures
                 else:
                     # 400/401/403/404 ...: our request is wrong; never echo secrets
-                    raise LLMRequestError(f"request rejected (HTTP {exc.status_code})") from exc
+                    raise LLMRequestError(_rejection_text(exc)) from exc
             if attempt < MAX_ATTEMPTS - 1:
                 delay = BASE_DELAY_SECONDS * (2**attempt) + random.uniform(0, 0.25)
                 await self._sleep(delay)

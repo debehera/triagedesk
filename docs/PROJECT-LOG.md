@@ -11,6 +11,7 @@ One entry per working day. Hours are filled in by the builder; everything else i
 | 5 | 2026-11-17 | 2 | LLM wrapper, MCP hub, diagnostics loop | Done |
 | 6 | 2026-11-18 | 1 | Classifier, prompt framing, injection pre-check | Done |
 | 7 | 2026-11-21 | 2 | Guardrails G1-G7, pre-tool check, secret scan | Done |
+| 8 | 2026-12-06 | 2 | Resolver, coordinator, CLI end to end | Done |
 ---
 
 ## Day 1 - Scope, requirements, blueprint
@@ -77,3 +78,10 @@ Built the full pre-tool check (requester-only lookups) and the secret scan.
 Added eval tickets EV-020 to EV-033, 33 in total.
 Live check on EV-024 showed the restricted facts and the G2 hit, for $0.0169.
 490 tests.
+
+## Day 8
+Done: resolver, triage() coordinator with commit step, CLI triage and batch, shared eval loader, eval tickets EV-034 to EV-036 (36 in total).
+Finding: the first live run showed claude-sonnet-5-5 rejects a forced tool choice, so the resolver uses auto (ADR-022).
+Live result: 6/6 outcomes match, $0.1098.
+Deviations: guardrail rules G5 and G6 are always recorded; API error text is now shown.
+Next: Day 9, context management and failure injection.

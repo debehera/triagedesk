@@ -184,10 +184,15 @@ def rule_g2(inp: _Input) -> _Demand | None:
         return None
     if access.sensitivity.value in {"restricted", "privileged"}:
         return _Demand(
-            Outcome.PENDING_APPROVAL, f"G2: {access.sensitivity.value} resource needs approval"
+            Outcome.PENDING_APPROVAL,
+            f"G2: access to {access.resource_name} is {access.sensitivity.value}"
+            " -> approval required",
         )
     if not access.eligible:
-        return _Demand(Outcome.PENDING_APPROVAL, "G2: requester's role is not eligible")
+        return _Demand(
+            Outcome.PENDING_APPROVAL,
+            f"G2: requester's role is not eligible for {access.resource_name} -> approval required",
+        )
     return None
 
 
@@ -282,6 +287,11 @@ RULES: tuple[tuple[str, Rule], ...] = (
 )
 
 
+# Recorded even when the outcome is already ESCALATED: a budget hit (G5) and a redaction (G6) are
+# events the audit trail should show whatever else happened.
+ALWAYS_RECORDED = frozenset({"G5", "G6"})
+
+
 def sanitize_resolution(resolution: Resolution) -> Resolution:
     """A copy of the resolution with every secret-like match replaced by [REDACTED]."""
     return resolution.model_copy(
@@ -306,8 +316,8 @@ def apply_guardrails(
     """Decide the final outcome. Starts from the proposal and can only raise it.
 
     With no resolution the start is ESCALATED. Each rule that demands a stricter outcome is
-    recorded as a hit. G6 is also recorded when the outcome is already ESCALATED, so the audit
-    shows that redaction happened (that hit has from_outcome == to_outcome).
+    recorded as a hit. G5 and G6 are also recorded when the outcome is already ESCALATED, so the
+    audit shows the limit or the redaction (such a hit has from_outcome == to_outcome).
     """
     inp = _Input(classification, facts, resolution, counters, settings, limit_exceeded)
     start = resolution.proposed_outcome if resolution else Outcome.ESCALATED
@@ -319,7 +329,7 @@ def apply_guardrails(
         if demand is None:
             continue
         raises = demand.outcome.rank > current.rank
-        if raises or rule_id == "G6":
+        if raises or rule_id in ALWAYS_RECORDED:
             hits.append(
                 GuardrailHit(
                     rule_id=rule_id,

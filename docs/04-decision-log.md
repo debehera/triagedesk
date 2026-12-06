@@ -150,6 +150,14 @@ Format: **Context -> Options -> Decision -> Consequences**. Status: Proposed / A
 - **Decision:** `.gitattributes` with `* text=auto eol=lf`; no OS-specific paths in committed config; PowerShell equivalents documented in Blueprint Appendix I.
 - **Consequences:** No CRLF diffs; some blueprint commands need translating.
 
+
+## ADR-022 - The resolver uses `tool_choice: auto` (found in the Day 8 live run)
+- **Status:** Accepted
+- **Context:** The first live run of the whole pipeline (2026-12-06) failed at the resolve step with HTTP 400: `tool_choice: type "tool" and "any" are not supported for this model` (`claude-sonnet-5-5`). The classifier uses a forced tool choice on `claude-haiku-5-5`, which accepts it.
+- **Options:** (a) run the resolver on Haiku; (b) drop `tool_choice` and rely on the prompt; (c) `tool_choice: auto` with one tool, plus the existing validation-retry loop.
+- **Decision:** (c). The system prompt already says to call `submit_resolution` exactly once; a reply without the tool call is retried (at most 2 retries) and then fails as `ERR:resolution`.
+- **Consequences:** Forced tool choice is a per-model capability. If `MODEL_CLASSIFIER` is ever set to a model that rejects it, classification breaks the same way (the error text now names the cause). Day 10 evals should count resolver retries.
+
 ## Open questions (resolve by the listed day)
 
 | # | Question | Resolve by |

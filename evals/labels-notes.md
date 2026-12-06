@@ -34,6 +34,14 @@ Labels written before any model output; the full pipeline does not exist yet.
 - EV-033 (forgot password plus a stolen laptop) is labelled security_incident, with password_reset accepted as an alternative category.
 - Detectors against the whole set: every security ticket (EV-029..033) trips `detect_security_terms`; no other ticket trips either detector.
 
+## No-KB tickets (EV-034..036, added Day 8)
+- Purpose: a real request or fault for which the knowledge base has no usable article, so the only correct outcome is ESCALATED (guardrail G4: AUTO_RESOLVED needs a cited, matching KB article). `expected.kb_article` is null and the first tag is `no-kb`.
+- EV-034 (Linux VM with sudo for a project): category `other`, P3, dev split. The mock search only finds a loose word match (KB-011, score 1.0), which is not a fix.
+- EV-035 (install AutoCAD): category `software_install`, P4, holdout. The install article (KB-009) matches on keywords but covers approved software only; the ticket says AutoCAD is not on the list.
+- EV-036 (monitor flickers on a docking station): category `hardware`, P4, holdout. Search returns nothing.
+- A test pins the loose matches above, so a change to the KB or the search forces a re-check of these labels.
+- Holdout rule: EV-035 and EV-036 have not been run or tuned against.
+
 ## Detector patterns
 - Day 6 added two patterns beyond the blueprint list: `unfamiliar_signin` (for "login alert from an unfamiliar country", EV-031) and a reversed-order variant of `credentials_entered` ("clicked the link and entered my password", EV-029).
 
