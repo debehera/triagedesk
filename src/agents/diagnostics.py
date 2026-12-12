@@ -169,7 +169,7 @@ async def diagnose(
             "content": diagnostics_user_message(ticket, classification, thread_summary),
         }
     ]
-    system = [{"type": "text", "text": DIAGNOSTICS_SYSTEM}]
+    system = [{"type": "text", "text": DIAGNOSTICS_SYSTEM, "cache_control": {"type": "ephemeral"}}]
     tools = hub.tool_defs(allowed)
     outcomes: list[ToolOutcome] = []
     usage = Usage()

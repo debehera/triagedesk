@@ -47,9 +47,19 @@ def _text_to_check(ticket: Ticket) -> str:
 
 
 async def classify(
-    llm: LLMClient, ticket: Ticket, thread_summary: str | None, settings: Settings
+    llm: LLMClient,
+    ticket: Ticket,
+    thread_summary: str | None,
+    settings: Settings,
+    *,
+    original: Ticket | None = None,
 ) -> tuple[Classification, Usage, int]:
-    """Return (classification, total usage, attempts). Raises ClassificationError."""
+    """Return (classification, total usage, attempts). Raises ClassificationError.
+
+    `ticket` is what the model reads (the token budget may have cut its body). The code-side
+    risk flags are computed from `original`, the uncut ticket, so cutting text can never hide
+    an injection attempt or a security term from the guardrails.
+    """
     system = [{"type": "text", "text": CLASSIFIER_SYSTEM, "cache_control": {"type": "ephemeral"}}]
     tools = [
         {
@@ -110,7 +120,7 @@ async def classify(
         raise ClassificationError(last_error, usage=usage, attempts=attempt)
 
     flags = list(classification.risk_flags)
-    text = _text_to_check(ticket)
+    text = _text_to_check(original or ticket)
     if detect_injection(text):
         flags.append(RiskFlag.INJECTION_SUSPECTED)
     if detect_security_terms(text):

@@ -12,6 +12,7 @@ One entry per working day. Hours are filled in by the builder; everything else i
 | 6 | 2026-11-18 | 1 | Classifier, prompt framing, injection pre-check | Done |
 | 7 | 2026-11-21 | 2 | Guardrails G1-G7, pre-tool check, secret scan | Done |
 | 8 | 2026-12-06 | 2 | Resolver, coordinator, CLI end to end | Done |
+| 9 | 2026-12-12 | 2 | Context management, audit log, caching, failure injection | Done |
 ---
 
 ## Day 1 - Scope, requirements, blueprint
@@ -85,3 +86,9 @@ Finding: the first live run showed claude-sonnet-5-5 rejects a forced tool choic
 Live result: 6/6 outcomes match, $0.1098.
 Deviations: guardrail rules G5 and G6 are always recorded; API error text is now shown.
 Next: Day 9, context management and failure injection.
+
+## Day 9
+Done: thread summariser and token budget; audit log (no ticket text); prompt caching in all three agents (measured about 41% cheaper when warm); 16 failure-injection tests; eval tickets EV-037 to EV-043 (43 in total).
+Decisions: ADR-023 (caching), ADR-024 (thread handling; safety scans read the original ticket).
+Live: the batch of 5 matched 5 of 5 for $0.0548.
+Next: Day 10, eval runner, metrics and the first dev report.

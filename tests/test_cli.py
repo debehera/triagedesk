@@ -365,4 +365,6 @@ def test_select_filters_by_split_and_ids():
     one = select(items, split="dev", ids={"EV-001"}, include_holdout=False)
     assert [i["id"] for i in one] == ["EV-001"]
     everything = select(items, split="all", ids=None, include_holdout=True)
-    assert len(everything) == 36
+    assert len(everything) == 40  # 43 tickets; EV-041..043 have no category to classify
+    every_item = select(items, split="all", ids=None, include_holdout=True, require_category=False)
+    assert len(every_item) == 43

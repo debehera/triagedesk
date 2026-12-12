@@ -54,7 +54,7 @@ async def resolve(
     settings: Settings,
 ) -> tuple[Resolution, Usage]:
     """Return (resolution, total usage). Raises ResolutionError."""
-    system = [{"type": "text", "text": RESOLVER_SYSTEM}]
+    system = [{"type": "text", "text": RESOLVER_SYSTEM, "cache_control": {"type": "ephemeral"}}]
     tools = [
         {
             "name": TOOL_NAME,

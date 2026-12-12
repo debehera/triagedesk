@@ -158,6 +158,19 @@ Format: **Context -> Options -> Decision -> Consequences**. Status: Proposed / A
 - **Decision:** (c). The system prompt already says to call `submit_resolution` exactly once; a reply without the tool call is retried (at most 2 retries) and then fails as `ERR:resolution`.
 - **Consequences:** Forced tool choice is a per-model capability. If `MODEL_CLASSIFIER` is ever set to a model that rejects it, classification breaks the same way (the error text now names the cause). Day 10 evals should count resolver retries.
 
+## ADR-023 - Prompt caching: static system block with `cache_control` in all three agents (Day 9 measurement)
+- **Status:** Accepted
+- **Context:** Blueprint Day 9 step 5 asks for a cache-ready layout and a measurement. Before today only the classifier marked its system block. `scripts/cache_check.py` (live, 2026-12-12) ran EV-001 twice in a row.
+- **Result:** all three agents cache. Classifier: wrote 2,350 tokens, read 2,350 on the next run. Diagnostics (tools + system): wrote 1,765, and its second loop iteration already read them inside the same ticket. Resolver: 1,077 tokens cached. Cost of the full pipeline fell from $0.0169 (cold) to $0.0099 (warm), about 41% less. My character-based estimate said the diagnostics and resolver prefixes were too short; the real counts include the tool definitions and are above the minimum, so measure, do not estimate.
+- **Decision:** keep `cache_control: ephemeral` on the single static system block of the classifier, diagnostics and resolver. Ticket-specific text only ever goes in `messages`. `tests/test_cache_layout.py` pins both rules and that the prompts contain nothing volatile.
+- **Consequences:** a cache write costs more than a plain read (1.25x), but a repeat within about 5 minutes (a batch, or the diagnostics loop) is read at a fraction of the price. A single cold ticket per 5 minutes pays the write premium without a benefit; negligible at this size. The per-step trace now shows `cache_write_tokens`.
+
+## ADR-024 - Thread handling and the order of safety checks (Day 9)
+- **Status:** Accepted
+- **Context:** The agents never read the raw thread, only one `thread_summary` string. The Day 8 hook returned nothing, so every thread was silently ignored. A summary can also forget a detail, and the token budget can cut text.
+- **Decision:** (1) No thread: no summary. Short thread (6 messages or fewer and under about 3,000 estimated tokens): passed as compact plain text, no model call. Long thread: summarised by the summariser model, with a deterministic fallback (the last 6 messages, 500 characters each) if the call fails or returns nothing. (2) The token budget shrinks the summary, then cuts the body, then raises the G5 limit. (3) The security-term and injection scans in `classify` read the ORIGINAL ticket and every raw requester message, never the summary or the cut text. A security term on message 9 of a long thread, or after the cut in a long body, still reaches guardrail G1.
+- **Consequences:** `summarize` and `budget` appear in the trace only when they ran or cut something. The summariser's cost is part of the ticket cost. Token estimates are characters / 4 and exist only to stop runaway cost.
+
 ## Open questions (resolve by the listed day)
 
 | # | Question | Resolve by |

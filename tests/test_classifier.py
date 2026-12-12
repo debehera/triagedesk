@@ -169,7 +169,11 @@ def test_few_shot_examples_do_not_leak_eval_tickets():
     if not path.exists():
         pytest.skip("no eval set yet")
     evals = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
+    from src.evalset import raw_ticket
+
     for example in EXAMPLE_TICKETS:
         for item in evals:
-            assert example.subject.strip().lower() != item["subject"].strip().lower()
-            assert example.body.strip().lower() != item["body"].strip().lower()
+            ticket = raw_ticket(item)  # malformed tickets keep their text under "raw"
+            subject, body = str(ticket.get("subject", "")), str(ticket.get("body", ""))
+            assert example.subject.strip().lower() != subject.strip().lower()
+            assert example.body.strip().lower() != body.strip().lower()

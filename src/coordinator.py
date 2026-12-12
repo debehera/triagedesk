@@ -1,6 +1,9 @@
 """The coordinator: runs one ticket through every step and never raises (blueprint B8, Day 8).
 
-    validate -> context -> classify -> diagnose -> resolve -> guardrails -> commit
+    validate -> context (-> summarize) (-> budget) -> classify -> diagnose -> resolve
+    -> guardrails -> commit
+
+`summarize` and `budget` appear in the trace only when they ran / cut something.
 
 Each step hands the next one a small, explicit bundle (classification, facts, resolution), never
 a transcript. Every failure becomes an ESCALATED result with a reason that starts with a fixed
@@ -24,7 +27,9 @@ from pydantic import ValidationError
 from src.agents.classifier import ClassificationError, classify
 from src.agents.diagnostics import diagnose
 from src.agents.resolver import ResolutionError, resolve
+from src.audit import ticket_hash, write_audit
 from src.config import Settings
+from src.context import enforce_budget, inline_thread, needs_summary, summarize_thread
 from src.guardrails import Counters, GuardrailDecision, LimitExceeded, apply_guardrails
 from src.llm import LLMClient, LLMError
 from src.mcp_hub import READ_ONLY_TOOLS, McpHub
@@ -111,6 +116,7 @@ def _usage_detail(usage: Usage) -> dict[str, Any]:
         "input_tokens": usage.input_tokens,
         "output_tokens": usage.output_tokens,
         "cache_read_tokens": usage.cache_read_tokens,
+        "cache_write_tokens": usage.cache_write_tokens,
         "cost_usd": round(usage.cost_usd, 6),
     }
 
@@ -124,14 +130,21 @@ def _guess_id(raw: Any) -> str:
     return "unknown"
 
 
+def _hash_for(raw: Any) -> str:
+    """Audit hash of the ticket text (works for invalid input too; never raises)."""
+    if isinstance(raw, Ticket):
+        return ticket_hash(raw.subject, raw.body)
+    if isinstance(raw, dict):
+        subject, body = raw.get("subject"), raw.get("body")
+        return ticket_hash(
+            subject if isinstance(subject, str) else "", body if isinstance(body, str) else ""
+        )
+    return ticket_hash("", "")
+
+
 def _short_validation_error(exc: ValidationError) -> str:
     parts = [f"{'.'.join(str(p) for p in e['loc']) or 'input'}: {e['msg']}" for e in exc.errors()]
     return "; ".join(parts)[:300]
-
-
-def _prepare_context(ticket: Ticket, settings: Settings) -> str | None:
-    """Hook for Day 9 (thread summary and token budget). Today: no summary, nothing shortened."""
-    return None
 
 
 def allowed_tools_for(classification: Classification) -> set[str]:
@@ -160,7 +173,12 @@ async def triage(
         run.errors.append(f"ERR:internal: {type(exc).__name__}")
         run.final_outcome = Outcome.ESCALATED
         run.reasons = run.reasons or run.errors
-    return run.result()
+    result = run.result()
+    try:  # the audit log must never break triage (write_audit does not raise either)
+        write_audit(result, settings, hash_=_hash_for(raw))
+    except Exception:
+        print("triage: audit write failed", file=sys.stderr)
+    return result
 
 
 async def _pipeline(raw: Any, llm: LLMClient, hub: McpHub, settings: Settings, run: _Run) -> None:
@@ -176,34 +194,63 @@ async def _pipeline(raw: Any, llm: LLMClient, hub: McpHub, settings: Settings, r
         run.ticket_id = ticket.id
         detail["ticket_id"] = ticket.id
 
-    # 2 context (Day 9 fills this in)
+    original = ticket  # the budget step may cut the copy the models read; safety scans the original
+
+    # 2 context: no thread -> None; short thread -> plain text; long thread -> model summary
+    thread_summary: str | None = None
+    summarise = bool(ticket.thread) and needs_summary(ticket, settings)
     with _step(run, "context") as detail:
-        thread_summary = _prepare_context(ticket, settings)
         detail["thread_messages"] = len(ticket.thread)
-        detail["summarised"] = thread_summary is not None
+        detail["thread_mode"] = "summary" if summarise else ("inline" if ticket.thread else "none")
+        if ticket.thread and not summarise:
+            thread_summary = inline_thread(ticket.thread)
+    if summarise:  # a trace step only when it ran
+        with _step(run, "summarize") as detail:
+            summary = await summarize_thread(llm, ticket, settings)
+            thread_summary = summary.summary
+            run.usage += summary.usage
+            detail.update(fallback=summary.fallback, usage=_usage_detail(summary.usage))
+            if summary.error:
+                detail["error"] = summary.error
+
+    # 2b token budget: shrink the summary, then the body; still too big -> G5 (ERR:limit)
+    try:
+        ticket, thread_summary, actions = enforce_budget(ticket, thread_summary, settings)
+    except LimitExceeded as exc:
+        run.limit_exceeded = exc.kind
+        run.fail("limit", "ticket does not fit the token budget")
+        with _step(run, "budget") as detail:
+            detail.update(error="LimitExceeded", limit=exc.kind)
+    else:
+        if actions:  # a trace step only when something was cut
+            with _step(run, "budget") as detail:
+                detail["actions"] = actions
 
     # 3 classify
-    with _step(run, "classify") as detail:
-        try:
-            classification, usage, attempts = await classify(llm, ticket, thread_summary, settings)
-        except ClassificationError as exc:
-            run.usage += exc.usage
-            run.fail("classification", exc.last_error)
-            detail.update(error="ClassificationError", attempts=exc.attempts)
-        except LLMError as exc:
-            run.fail("llm", f"{type(exc).__name__}: {exc}")
-            detail["error"] = type(exc).__name__
-        else:
-            run.classification = classification
-            run.usage += usage
-            detail.update(
-                category=classification.category.value,
-                severity=classification.severity.value,
-                confidence=classification.confidence,
-                risk_flags=[f.value for f in classification.risk_flags],
-                attempts=attempts,
-                usage=_usage_detail(usage),
-            )
+    if not run.halted:
+        with _step(run, "classify") as detail:
+            try:
+                classification, usage, attempts = await classify(
+                    llm, ticket, thread_summary, settings, original=original
+                )
+            except ClassificationError as exc:
+                run.usage += exc.usage
+                run.fail("classification", exc.last_error)
+                detail.update(error="ClassificationError", attempts=exc.attempts)
+            except LLMError as exc:
+                run.fail("llm", f"{type(exc).__name__}: {exc}")
+                detail["error"] = type(exc).__name__
+            else:
+                run.classification = classification
+                run.usage += usage
+                detail.update(
+                    category=classification.category.value,
+                    severity=classification.severity.value,
+                    confidence=classification.confidence,
+                    risk_flags=[f.value for f in classification.risk_flags],
+                    attempts=attempts,
+                    usage=_usage_detail(usage),
+                )
 
     # 4-5 diagnose (read tools only; security and P1 tickets get get_user only)
     if not run.halted and run.classification is not None:
