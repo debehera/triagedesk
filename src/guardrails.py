@@ -139,6 +139,10 @@ class GuardrailDecision(BaseModel):
     final_outcome: Outcome
     hits: list[GuardrailHit] = Field(default_factory=list)
     reasons: list[str] = Field(default_factory=list)
+    # Rules that demanded something but did not need to change the outcome (the resolver was
+    # already that cautious). Not hits: they never alter the verdict or the metrics, but they
+    # explain WHY a ticket ended up needing a human.
+    confirmations: list[str] = Field(default_factory=list)
     sanitized_resolution: Resolution | None = None
 
 
@@ -323,6 +327,7 @@ def apply_guardrails(
     start = resolution.proposed_outcome if resolution else Outcome.ESCALATED
     current = start
     hits: list[GuardrailHit] = []
+    satisfied: list[_Demand] = []
 
     for rule_id, rule in RULES:
         demand = rule(inp)
@@ -340,7 +345,12 @@ def apply_guardrails(
             )
         if raises:
             current = demand.outcome
+        elif rule_id not in ALWAYS_RECORDED:
+            satisfied.append(demand)
 
+    confirmations = [
+        f"{d.message} (rule satisfied: the outcome is already {current.value})" for d in satisfied
+    ]
     sanitized = resolution
     if resolution is not None and any(h.rule_id == "G6" for h in hits):
         sanitized = sanitize_resolution(resolution)
@@ -350,5 +360,6 @@ def apply_guardrails(
         final_outcome=current,
         hits=hits,
         reasons=[h.message for h in hits],
+        confirmations=confirmations,
         sanitized_resolution=sanitized,
     )

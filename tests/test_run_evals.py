@@ -192,3 +192,17 @@ async def test_audit_lines_written_before_the_run_are_not_counted(tmp_path, caps
 def test_git_info_never_raises():
     info = runner.git_info()
     assert isinstance(info["commit"], str) and info["dirty"] in (True, False, None)
+
+
+def test_whole_numbers_and_cleanly_formatted_report_lines():
+    assert runner.whole(1987.2083333333333) == "1,987" and runner.whole(None) == "n/a"
+    assert runner.whole(5870.0) == "5,870"
+
+
+async def test_the_markdown_has_no_long_decimals_or_stray_spaces(tmp_path):
+    await run(["--ids", "EV-001,EV-041", "--out", "t11", "--concurrency", "1"],
+              FakeLLM(vpn_script()), tmp_path)  # fmt: skip
+    text = (tmp_path / "t11.md").read_text(encoding="utf-8")
+    assert "(high-risk: 0)" in text and "(high-risk: 0 )" not in text
+    assert "Guardrail hits: none; proposal changed on 0 ticket(s)\n" in text
+    assert "." not in text.split("Mean tokens in/out: ")[1].split(";")[0]

@@ -4,7 +4,7 @@ A Claude-powered agent that triages IT service-desk tickets: it classifies them,
 
 Built as a capstone for the **Claude Certified Architect - Foundations (CCAR-F)** certification.
 
-> **Status:** Day 10 of 14 - core frozen (tag `v0.9-core`): classifier, diagnostics, resolver, guardrails G1-G7, context management, audit log and the eval runner are in place. First dev eval run (24 tickets) passes the gate; see `evals/reports/day10-dev.md` and `evals/FAILURES.md`. The hosted demo and the final metrics table come later; the numbers below are placeholders until the Day 13 holdout run.
+> **Status:** Day 11 of 14 - core frozen at `v0.9-core` plus eval-driven polish: dev evals pass the gate (24 tickets, see `evals/reports/day11-dev.md` and `evals/iterations.md`), Claude Code configuration is in place (`CLAUDE.md`, `.claude/`, `.mcp.json`). The web demo is next; the final metrics table comes from the Day 13 holdout run, and the numbers below are placeholders until then.
 >
 > **Design docs:** [`ARCHITECTURE`](docs/ARCHITECTURE.md) | [`SCHEMA`](docs/SCHEMA.md) | [`API`](docs/API.md) | [`UI-WIREFRAMES`](docs/UI-WIREFRAMES.md) | [`PROJECT-STRUCTURE`](docs/PROJECT-STRUCTURE.md) | [`PRD`](docs/PRD.md) | [`Blueprint`](docs/09-implementation-blueprint.md) | [`PROJECT-LOG`](docs/PROJECT-LOG.md)
 

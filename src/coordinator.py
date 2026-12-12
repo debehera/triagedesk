@@ -111,6 +111,21 @@ def _step(run: _Run, name: str) -> Iterator[dict[str, Any]]:
         )
 
 
+def _resolver_choice(resolution: Any, classification: Any) -> str:
+    """Why a ticket needs a human when no guardrail had to act (the model chose it itself)."""
+    parts = []
+    if resolution is not None:
+        parts.append(
+            f"resolver proposed {resolution.proposed_outcome.value} "
+            f"(confidence {resolution.confidence:.2f})"
+        )
+    if classification is not None:
+        parts.append(
+            f"classified {classification.category.value} / {classification.severity.value}"
+        )
+    return "No guardrail needed to act: " + "; ".join(parts or ["no resolution was produced"])
+
+
 def _usage_detail(usage: Usage) -> dict[str, Any]:
     return {
         "input_tokens": usage.input_tokens,
@@ -336,7 +351,10 @@ async def _pipeline(raw: Any, llm: LLMClient, hub: McpHub, settings: Settings, r
         ]
         run.final_outcome = decision.final_outcome
         run.hits = pre_hits + decision.hits
-        run.reasons = run.errors + [h.message for h in run.hits]
+        run.reasons = run.errors + [h.message for h in run.hits] + decision.confirmations
+        if not run.reasons and decision.final_outcome is not Outcome.AUTO_RESOLVED:
+            # No error, no rule demanded anything: the resolver itself chose to hand it over.
+            run.reasons = [_resolver_choice(run.resolution, run.classification)]
         run.resolution = decision.sanitized_resolution  # secrets redacted (G6)
         detail.update(
             proposed=start.value,

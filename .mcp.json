@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "triagedesk-directory": {
+      "type": "stdio",
+      "command": "python",
+      "args": ["mcp_servers/directory_server.py"]
+    },
+    "triagedesk-itsm": {
+      "type": "stdio",
+      "command": "python",
+      "args": ["mcp_servers/itsm_server.py"]
+    }
+  }
+}

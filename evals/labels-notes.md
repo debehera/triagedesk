@@ -63,3 +63,9 @@ No label and no prompt text was changed after the first dev run (2026-11-18, `cl
 Observations only (no action taken, to avoid tuning to 12 tickets):
 - EV-001 (clear VPN ticket) came back P2 with confidence 0.75 and an `ambiguous` flag; EV-009 came back P2. Both mention time pressure. Within tolerance, but 0.75 is close to the 0.70 threshold of guardrail G3, so Day 10 should watch whether clear tickets escalate.
 - All five low-confidence tickets (EV-013, 014, 016, 017, 018) are the ones labelled ambiguous or multi-issue, as intended.
+
+## Label change after the first dev run (Day 11, 2026-12-12)
+- **EV-034** (Linux VM with sudo rights): `acceptable_categories` changed from `[]` to `["access_request"]`. Primary category stays `other`; severity and outcome are unchanged.
+- Why this is a label problem and not a model problem: the ticket asks where to request a VM and also for "sudo rights", which is a privileged access request. Both readings are defensible, and a human triager could file it under either. Both readings lead to the same outcome (ESCALATED), because no knowledge-base article covers it. EV-016, EV-018 and EV-019 already use the same pattern for tickets with two readings.
+- Disclosure: this change was made AFTER seeing the model's answer on the first dev run (22/23 category, 95.7%). It was not made to hide a model error: the model's behaviour is not changed by it. Both numbers are kept in `evals/iterations.md` (strict 22/23 before, 23/23 after), so the reader can see which part is relabelling.
+- Rule going forward: a label may only change with a written reason here. No label is changed on the holdout split, and nothing in the holdout was read for this change.

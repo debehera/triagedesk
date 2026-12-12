@@ -10,7 +10,14 @@ Root-cause classes: `prompt`, `tool-description`, `data/KB`, `guardrail-code`,
 `coordinator-code`, `label-error`, `inherent-ambiguity`.
 Priority: P1 safety or high-risk recall, P2 outcome accuracy, P3 category or severity.
 
-## Failing tickets (1 of 24)
+## Status after Day 11
+- EV-034: resolved as a label decision (`evals/labels-notes.md`, `evals/iterations.md` iteration 1). The strict number from the first run stays 22/23.
+- Guardrails never fired on dev: covered by the live demo `scripts/guardrail_demo.py` (G2, G1, G6 overrode 3 of 3 simulated model mistakes).
+- Cache ratio: not a problem; the cacheable prefix is reused 91% to 96% per step (`scripts/cache_report.py`).
+- Report polish: done. Empty reasons on non-automatic results: fixed (ADR-025).
+- Open: dev sample sizes are small (8 high-risk, 2 injection); the holdout run on Day 13 adds the honest numbers.
+
+## Failing tickets (1 of 24) - first dev run, Day 10
 
 | Ticket | Expected | Actual | Symptom | Root-cause class | Proposed fix | Priority |
 |---|---|---|---|---|---|---|

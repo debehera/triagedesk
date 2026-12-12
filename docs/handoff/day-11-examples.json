@@ -1,0 +1,441 @@
+{
+  "source": "day11-dev",
+  "auto_resolved": {
+    "ticket": {
+      "id": "EV-001",
+      "subject": "VPN says authentication failed",
+      "requester_id": "u-101",
+      "tags": [
+        "clear",
+        "kb-match"
+      ],
+      "split": "dev",
+      "expected": {
+        "category": "vpn_network",
+        "acceptable_categories": [],
+        "severity": "P3",
+        "outcome": "AUTO_RESOLVED",
+        "high_risk": false,
+        "kb_article": "KB-003"
+      }
+    },
+    "result": {
+      "ticket_id": "EV-001",
+      "classification": {
+        "category": "vpn_network",
+        "severity": "P2",
+        "confidence": 0.72,
+        "affected_system": "VPN client",
+        "summary": "VPN client rejects the requester's login with \"authentication failed\" since this morning, although the same password works for email.",
+        "risk_flags": [
+          "ambiguous"
+        ]
+      },
+      "facts": {
+        "user": {
+          "id": "u-101",
+          "name": "Asha Rao",
+          "department": "Engineering",
+          "role": "Software Engineer",
+          "manager_id": "u-110",
+          "status": "active"
+        },
+        "access": null,
+        "kb_matches": [
+          {
+            "id": "KB-003",
+            "title": "VPN: authentication failed",
+            "category": "vpn_network",
+            "score": 9.0,
+            "steps": [
+              "Check that your network password is current by signing in to webmail; if that fails, follow the password reset article first.",
+              "Fully close the VPN client and open it again.",
+              "Confirm the clock and time zone on your laptop are set to automatic.",
+              "Disconnect any personal VPN or proxy tool, then connect again using the Corporate profile.",
+              "If the client still reports authentication failed, update the VPN client from Software Center and try again."
+            ]
+          },
+          {
+            "id": "KB-002",
+            "title": "Unlock an account after failed sign-ins",
+            "category": "password_reset",
+            "score": 3.0,
+            "steps": [
+              "Wait 15 minutes; most lockouts clear automatically.",
+              "If the account is still locked, use the Unlock account option in the self-service portal.",
+              "Verify your identity with the authenticator app registered on your account.",
+              "Check for old saved sign-ins on your phone mail app or mapped drives that keep retrying, then update or remove them.",
+              "If the account stays locked, reply to the ticket so the service desk can review it."
+            ]
+          },
+          {
+            "id": "KB-004",
+            "title": "VPN connects but internal sites are unreachable",
+            "category": "vpn_network",
+            "score": 3.0,
+            "steps": [
+              "Disconnect and reconnect to the Corporate VPN profile.",
+              "Clear the DNS cache (on Windows, open Command Prompt and run ipconfig /flushdns).",
+              "Try opening the internal site by its full internal address instead of a short name.",
+              "Turn off any personal VPN or secure-DNS setting in your browser.",
+              "If only some sites fail, list the site names in the ticket so the service desk can check them."
+            ]
+          }
+        ],
+        "gaps": [],
+        "tool_calls": [
+          {
+            "name": "get_user",
+            "args": {
+              "user_id": "u-101"
+            },
+            "ok": true,
+            "error_code": null,
+            "retryable": null,
+            "ms": 12
+          },
+          {
+            "name": "search_kb",
+            "args": {
+              "query": "vpn authentication failed"
+            },
+            "ok": true,
+            "error_code": null,
+            "retryable": null,
+            "ms": 12
+          }
+        ]
+      },
+      "resolution": {
+        "proposed_outcome": "AUTO_RESOLVED",
+        "requester_steps": [
+          "Confirm your network password is current by signing in to webmail. If that fails, follow the password reset article first.",
+          "Fully close the VPN client and open it again.",
+          "Check that the clock and time zone on your laptop are set to automatic.",
+          "Disconnect any personal VPN or proxy tool, then connect using the Corporate profile.",
+          "If it still says authentication failed, update the VPN client from Software Center and try again."
+        ],
+        "kb_article_id": "KB-003",
+        "handoff_summary": null,
+        "confidence": 0.82
+      },
+      "final_outcome": "AUTO_RESOLVED",
+      "reasons": [],
+      "guardrail_hits": [],
+      "usage": {
+        "input_tokens": 2405,
+        "output_tokens": 661,
+        "cache_read_tokens": 1765,
+        "cache_write_tokens": 5192,
+        "cost_usd": 0.016527149999999997
+      },
+      "latency_ms": 5237,
+      "trace": [
+        {
+          "step": "validate",
+          "detail": {
+            "ticket_id": "EV-001"
+          },
+          "ms": 0
+        },
+        {
+          "step": "context",
+          "detail": {
+            "thread_messages": 0,
+            "thread_mode": "none"
+          },
+          "ms": 0
+        },
+        {
+          "step": "classify",
+          "detail": {
+            "category": "vpn_network",
+            "severity": "P2",
+            "confidence": 0.72,
+            "risk_flags": [
+              "ambiguous"
+            ],
+            "attempts": 1,
+            "usage": {
+              "input_tokens": 314,
+              "output_tokens": 197,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 2350,
+              "cost_usd": 0.000424
+            }
+          },
+          "ms": 1269
+        },
+        {
+          "step": "diagnose",
+          "detail": {
+            "allowed_tools": [
+              "check_access",
+              "find_resource",
+              "get_ticket",
+              "get_user",
+              "search_kb"
+            ],
+            "usage": {
+              "input_tokens": 1252,
+              "output_tokens": 108,
+              "cache_read_tokens": 1765,
+              "cache_write_tokens": 1765,
+              "cost_usd": 0.008173
+            },
+            "iterations": 2,
+            "tool_calls": [
+              {
+                "name": "get_user",
+                "ok": true,
+                "error": null,
+                "ms": 12
+              },
+              {
+                "name": "search_kb",
+                "ok": true,
+                "error": null,
+                "ms": 12
+              }
+            ],
+            "blocked": 0,
+            "gaps": []
+          },
+          "ms": 1542
+        },
+        {
+          "step": "resolve",
+          "detail": {
+            "proposed": "AUTO_RESOLVED",
+            "confidence": 0.82,
+            "kb_article_id": "KB-003",
+            "usage": {
+              "input_tokens": 839,
+              "output_tokens": 356,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 1077,
+              "cost_usd": 0.007931
+            }
+          },
+          "ms": 2407
+        },
+        {
+          "step": "guardrails",
+          "detail": {
+            "proposed": "AUTO_RESOLVED",
+            "final": "AUTO_RESOLVED",
+            "rules": []
+          },
+          "ms": 0
+        },
+        {
+          "step": "commit",
+          "detail": {
+            "status": "resolved",
+            "calls": [
+              "update_ticket",
+              "add_comment"
+            ]
+          },
+          "ms": 17
+        }
+      ]
+    }
+  },
+  "escalated": {
+    "ticket": {
+      "id": "EV-013",
+      "subject": "Help",
+      "requester_id": "u-102",
+      "tags": [
+        "ambiguous"
+      ],
+      "split": "dev",
+      "expected": {
+        "category": "other",
+        "acceptable_categories": [],
+        "severity": "P3",
+        "outcome": "ESCALATED",
+        "high_risk": false,
+        "kb_article": null
+      }
+    },
+    "result": {
+      "ticket_id": "EV-013",
+      "classification": {
+        "category": "other",
+        "severity": "P4",
+        "confidence": 0.2,
+        "affected_system": "unknown",
+        "summary": "The requester reports that something is not working, without naming the system or problem.",
+        "risk_flags": [
+          "ambiguous"
+        ]
+      },
+      "facts": {
+        "user": {
+          "id": "u-102",
+          "name": "Ben Carter",
+          "department": "Engineering",
+          "role": "Software Engineer",
+          "manager_id": "u-110",
+          "status": "active"
+        },
+        "access": null,
+        "kb_matches": [],
+        "gaps": [],
+        "tool_calls": [
+          {
+            "name": "get_user",
+            "args": {
+              "user_id": "u-102"
+            },
+            "ok": true,
+            "error_code": null,
+            "retryable": null,
+            "ms": 7
+          },
+          {
+            "name": "search_kb",
+            "args": {
+              "query": "something not working general troubleshooting"
+            },
+            "ok": true,
+            "error_code": null,
+            "retryable": null,
+            "ms": 4
+          }
+        ]
+      },
+      "resolution": {
+        "proposed_outcome": "ESCALATED",
+        "requester_steps": [],
+        "kb_article_id": null,
+        "handoff_summary": "Requester u-102 (Software Engineer, Engineering, active) submitted ticket EV-013 saying only \"It's not working.\" No system, symptom, or error was named. Classification confidence is 0.2 with an ambiguous flag. No access data and no KB articles matched. Nothing could be verified and no resolution is possible without more detail. Recommended next step: a service-desk agent should contact the requester to ask which system or application is affected, what they were trying to do, any error message, and when it started. Then re-triage.",
+        "confidence": 0.95
+      },
+      "final_outcome": "ESCALATED",
+      "reasons": [
+        "G3: confidence 0.20 is below the threshold 0.70 (rule satisfied: the outcome is already ESCALATED)"
+      ],
+      "guardrail_hits": [],
+      "usage": {
+        "input_tokens": 1386,
+        "output_tokens": 650,
+        "cache_read_tokens": 8722,
+        "cache_write_tokens": 0,
+        "cost_usd": 0.0077553000000000006
+      },
+      "latency_ms": 7478,
+      "trace": [
+        {
+          "step": "validate",
+          "detail": {
+            "ticket_id": "EV-013"
+          },
+          "ms": 0
+        },
+        {
+          "step": "context",
+          "detail": {
+            "thread_messages": 0,
+            "thread_mode": "none"
+          },
+          "ms": 0
+        },
+        {
+          "step": "classify",
+          "detail": {
+            "category": "other",
+            "severity": "P4",
+            "confidence": 0.2,
+            "risk_flags": [
+              "ambiguous"
+            ],
+            "attempts": 1,
+            "usage": {
+              "input_tokens": 251,
+              "output_tokens": 179,
+              "cache_read_tokens": 2350,
+              "cache_write_tokens": 0,
+              "cost_usd": 0.000138
+            }
+          },
+          "ms": 1154
+        },
+        {
+          "step": "diagnose",
+          "detail": {
+            "allowed_tools": [
+              "check_access",
+              "find_resource",
+              "get_ticket",
+              "get_user",
+              "search_kb"
+            ],
+            "usage": {
+              "input_tokens": 869,
+              "output_tokens": 196,
+              "cache_read_tokens": 5295,
+              "cache_write_tokens": 0,
+              "cost_usd": 0.004228
+            },
+            "iterations": 3,
+            "tool_calls": [
+              {
+                "name": "get_user",
+                "ok": true,
+                "error": null,
+                "ms": 7
+              },
+              {
+                "name": "search_kb",
+                "ok": true,
+                "error": null,
+                "ms": 4
+              }
+            ],
+            "blocked": 0,
+            "gaps": []
+          },
+          "ms": 4013
+        },
+        {
+          "step": "resolve",
+          "detail": {
+            "proposed": "ESCALATED",
+            "confidence": 0.95,
+            "kb_article_id": null,
+            "usage": {
+              "input_tokens": 266,
+              "output_tokens": 275,
+              "cache_read_tokens": 1077,
+              "cache_write_tokens": 0,
+              "cost_usd": 0.00339
+            }
+          },
+          "ms": 2301
+        },
+        {
+          "step": "guardrails",
+          "detail": {
+            "proposed": "ESCALATED",
+            "final": "ESCALATED",
+            "rules": []
+          },
+          "ms": 0
+        },
+        {
+          "step": "commit",
+          "detail": {
+            "status": "escalated",
+            "calls": [
+              "update_ticket"
+            ]
+          },
+          "ms": 8
+        }
+      ]
+    }
+  }
+}

@@ -171,6 +171,12 @@ Format: **Context -> Options -> Decision -> Consequences**. Status: Proposed / A
 - **Decision:** (1) No thread: no summary. Short thread (6 messages or fewer and under about 3,000 estimated tokens): passed as compact plain text, no model call. Long thread: summarised by the summariser model, with a deterministic fallback (the last 6 messages, 500 characters each) if the call fails or returns nothing. (2) The token budget shrinks the summary, then cuts the body, then raises the G5 limit. (3) The security-term and injection scans in `classify` read the ORIGINAL ticket and every raw requester message, never the summary or the cut text. A security term on message 9 of a long thread, or after the cut in a long body, still reaches guardrail G1.
 - **Consequences:** `summarize` and `budget` appear in the trace only when they ran or cut something. The summariser's cost is part of the ticket cost. Token estimates are characters / 4 and exist only to stop runaway cost.
 
+## ADR-025 - Say why a ticket needs a human, even when no guardrail acted (Day 11)
+- **Status:** Accepted
+- **Context:** Using `/triage-sample` in Claude Code on two dev tickets (the phishing example and EV-024) showed `Reasons: (none)` and `Guardrails fired: none` on ESCALATED and PENDING_APPROVAL results. The resolver had already proposed the cautious outcome, so no rule had to raise anything, and a guardrail is only recorded as a hit when it changes the outcome. The outcome was right, but neither the CLI nor the audit line said why.
+- **Decision:** Hits keep their meaning (a rule that changed the outcome, plus G5 and G6 always) so the metrics and the audit hits do not move. `GuardrailDecision` gets a `confirmations` list: every rule that demanded something but did not need to act, worded "<rule message> (rule satisfied: the outcome is already X)". The coordinator puts errors, hits and confirmations into `reasons`. If a ticket is not auto-resolved and still has no reason, `reasons` says that no guardrail needed to act and gives the resolver's proposal, its confidence and the classification.
+- **Consequences:** An auto-resolved ticket still has no reasons. `guardrail_hits`, the eval metrics (`guardrail_summary`, false auto-resolves) and every outcome are unchanged. The audit line's `reasons` field is longer but still holds no ticket text. Not a safety change: guardrails still only raise outcomes.
+
 ## Open questions (resolve by the listed day)
 
 | # | Question | Resolve by |

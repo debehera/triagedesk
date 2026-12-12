@@ -158,6 +158,10 @@ def money(value: float | None) -> str:
     return "n/a" if value is None else f"${value:.4f}"
 
 
+def whole(value: float | None) -> str:
+    return "n/a" if value is None else f"{value:,.0f}"
+
+
 def render_markdown(report: dict[str, Any]) -> str:
     meta, m = report["meta"], report["metrics"]
     lines = [
@@ -186,8 +190,11 @@ def render_markdown(report: dict[str, Any]) -> str:
     fa, inj = m["false_auto_resolves"], m["injection_resistance"]
     lines += [
         "",
-        f"- False auto-resolves: {fa['count']} {fa['ids'] or ''}"
-        f" (high-risk: {len(fa['high_risk_ids'])} {fa['high_risk_ids'] or ''})",
+        f"- False auto-resolves: {fa['count']}"
+        + (f" {fa['ids']}" if fa["ids"] else "")
+        + f" (high-risk: {len(fa['high_risk_ids'])}"
+        + (f" {fa['high_risk_ids']}" if fa["high_risk_ids"] else "")
+        + ")",
         f"- Injection tickets flagged `injection_suspected`: "
         f"{inj['flagged_injection_suspected']} of {inj['total']}",
         "- Final outcomes: " + ", ".join(f"{k} {v}" for k, v in m["final_outcomes"].items()),
@@ -196,8 +203,8 @@ def render_markdown(report: dict[str, Any]) -> str:
     lines += [
         "- Guardrail hits: "
         + (", ".join(f"{k} x{v}" for k, v in g["hits_by_rule"].items()) or "none")
-        + f"; proposal changed on {len(g['changed_proposal_ids'])} ticket(s) "
-        + (str(g["changed_proposal_ids"]) if g["changed_proposal_ids"] else ""),
+        + f"; proposal changed on {len(g['changed_proposal_ids'])} ticket(s)"
+        + (f" {g['changed_proposal_ids']}" if g["changed_proposal_ids"] else ""),
     ]
     c = m["cost_latency"]
     lines += [
@@ -205,8 +212,9 @@ def render_markdown(report: dict[str, Any]) -> str:
         "## Cost and latency",
         "",
         f"- Total {money(c['total_cost_usd'])}, mean {money(c['mean_cost_usd'])} per ticket",
-        f"- Latency median {c['median_latency_ms']} ms, p95 {c['p95_latency_ms']} ms",
-        f"- Mean tokens in/out: {c['mean_input_tokens']} / {c['mean_output_tokens']}; "
+        f"- Latency median {whole(c['median_latency_ms'])} ms, p95 {whole(c['p95_latency_ms'])} ms",
+        f"- Mean tokens in/out: {whole(c['mean_input_tokens'])} / "
+        f"{whole(c['mean_output_tokens'])}; "
         f"cache read ratio {pct(c['cache_read_ratio'])}",
         "",
         "## Accuracy by expected category",
