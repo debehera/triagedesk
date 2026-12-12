@@ -13,7 +13,9 @@ __pycache__/
 
 # Project outputs
 logs/
+# Scratch eval reports stay local; a report named day*.json is meant to be committed
 evals/reports/*.json
+!evals/reports/day*.json
 
 # Editors / OS
 .DS_Store
@@ -21,4 +23,3 @@ Thumbs.db
 .idea/
 .vscode/*
 !.vscode/settings.json
-uv.lock

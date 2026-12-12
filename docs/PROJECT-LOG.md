@@ -13,6 +13,7 @@ One entry per working day. Hours are filled in by the builder; everything else i
 | 7 | 2026-11-21 | 2 | Guardrails G1-G7, pre-tool check, secret scan | Done |
 | 8 | 2026-12-06 | 2 | Resolver, coordinator, CLI end to end | Done |
 | 9 | 2026-12-12 | 2 | Context management, audit log, caching, failure injection | Done |
+| 10 | 2026-12-12 | 2 | Eval set, metrics, runner, first dev run | Done |
 ---
 
 ## Day 1 - Scope, requirements, blueprint

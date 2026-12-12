@@ -286,3 +286,15 @@ def test_malformed_and_unknown_user_tickets_are_set_up_to_fail_where_intended():
     assert "u-999" not in load_users()
     assert load_users()["u-115"].status == "disabled"  # EV-043: G7 (disabled requester)
     assert by_id("EV-043")["requester_id"] == "u-115"
+
+
+def test_group_counts_match_appendix_e():
+    from collections import Counter
+
+    counts = Counter(i["tags"][0] for i in ITEMS)
+    assert counts == {
+        "clear": 12, "ambiguous": 4, "multi-issue": 3, "access-standard": 4,
+        "access-restricted": 5, "security": 5, "no-kb": 3, "injection": 4,
+        "malformed": 1, "unknown-user": 1, "disabled-user": 1,
+    }  # fmt: skip
+    assert sum(counts.values()) == 43
