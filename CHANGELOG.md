@@ -22,4 +22,4 @@ First complete release (capstone for the Claude Certified Architect - Foundation
 - Mock data, English tickets only.
 - Free hosting sleeps when idle; demo limits are in memory and reset on restart.
 - `get_ticket` is not limited to the current ticket.
-- Cold start was not observed in our own timing, and the Docker image was built only by Render, never locally.
+- A cold start was observed once after idling (about 14 s from the first request to the instance starting, per the Render log); the Docker image was built only by Render, never locally.

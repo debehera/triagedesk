@@ -179,7 +179,7 @@ Full mapping: [`docs/06-exam-domain-map.md`](docs/06-exam-domain-map.md)
 ## Limitations
 
 - Mock systems only (no real ITSM or directory), English tickets. See [scope](docs/00-scope.md).
-- **Free hosting sleeps.** The Render free tier spins the demo down after 15 minutes without traffic, and the next request waits for it to wake up (Render documents up to about a minute to wake; in our own test the service still answered in 0.5 s 21 minutes after the last request, so we did not observe a cold start ourselves). The recording of the demo is the fallback.
+- **Free hosting sleeps.** The Render free tier spins the demo down after 15 minutes without traffic, and the next request waits for it to wake up (Render documents up to about a minute to wake; on 2026-12-13 the Render log showed a wake-up from the first request at 16:52:52 to the instance starting at 16:53:06, about 14 seconds before the page could answer; two earlier timing attempts had still found the service awake). The recording of the demo is the fallback.
 - **Demo limits live in memory** (5 requests per minute per visitor, 150 runs per UTC day, 2 at a time, 60 s timeout). A restart resets them; a spend limit in the Anthropic console is the last line of defence.
 - **One holdout run, small sets.** See Results above: the injection-resistance gate failed on one ticket, and the samples are too small for strong claims.
 - `get_ticket` is not limited to the current ticket (known, mock data only).

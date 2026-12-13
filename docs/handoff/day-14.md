@@ -10,7 +10,7 @@
 - No prompt, rule, label or gate threshold was changed; the holdout was not run.
 
 ## Known limitations (unchanged)
-EV-039 injection-resistance miss (holdout gate fails, reported as measured); small eval sets; mock data; free hosting sleeps; in-memory demo limits; `get_ticket` not limited to the current ticket; cold start not observed; Docker never built locally; the phone font fix is deployed but not re-checked on a phone; Day 11 hook live firing unconfirmed.
+EV-039 injection-resistance miss (holdout gate fails, reported as measured); small eval sets; mock data; free hosting sleeps; in-memory demo limits; `get_ticket` not limited to the current ticket; cold start observed once on 2026-12-13 (Render log: wake-up 16:52:52, instance starting 16:53:06, about 14 s); Docker never built locally; the phone font fix is deployed but not re-checked on a phone; Day 11 hook live firing unconfirmed.
 
 ## If someone continues
 Any change made because of the holdout result must be labelled "post-holdout" and reported next to the original numbers. Do not edit `evals/reports/holdout-2026-12-13.*`.
