@@ -4,7 +4,7 @@ A Claude-powered agent that triages IT service-desk tickets: it classifies them,
 
 Built as a capstone for the **Claude Certified Architect - Foundations (CCAR-F)** certification.
 
-> **Status:** Day 11 of 14 - core frozen at `v0.9-core` plus eval-driven polish: dev evals pass the gate (24 tickets, see `evals/reports/day11-dev.md` and `evals/iterations.md`), Claude Code configuration is in place (`CLAUDE.md`, `.claude/`, `.mcp.json`). The web demo is next; the final metrics table comes from the Day 13 holdout run, and the numbers below are placeholders until then.
+> **Status:** Day 12 of 14 - core frozen at `v0.9-core`, dev evals pass the gate (24 tickets, see `evals/reports/day11-dev.md`), and the FastAPI web demo works locally (sample picker, result card, expandable trace, abuse controls). Deployment and the holdout run come next (Day 13); the final metrics table comes from that run, and the numbers below are placeholders until then.
 >
 > **Design docs:** [`ARCHITECTURE`](docs/ARCHITECTURE.md) | [`SCHEMA`](docs/SCHEMA.md) | [`API`](docs/API.md) | [`UI-WIREFRAMES`](docs/UI-WIREFRAMES.md) | [`PROJECT-STRUCTURE`](docs/PROJECT-STRUCTURE.md) | [`PRD`](docs/PRD.md) | [`Blueprint`](docs/09-implementation-blueprint.md) | [`PROJECT-LOG`](docs/PROJECT-LOG.md)
 
@@ -62,6 +62,18 @@ cp .env.example .env               # then add your ANTHROPIC_API_KEY
 # Verify MCP works (no API key needed)
 python mcp_servers/hello_client.py
 ```
+
+## Run the web demo locally
+
+```bash
+uvicorn src.web.app:app --port 8000     # needs .env with ANTHROPIC_API_KEY
+```
+
+Open http://localhost:8000, pick a sample ticket, and press Triage. The page shows the outcome, the
+reasons, every guardrail that acted, and the full trace (steps, tool calls, tokens, cost). Each run
+calls the real model (about 1 cent). Built-in limits: 5 requests per minute per visitor, 150 runs
+per UTC day for the whole demo, 2 triages at once, a 60 s timeout, and 2,000 characters of body.
+The API contract is in [`docs/API.md`](docs/API.md); the page never inserts model text as HTML.
 
 ## Results (to be filled in)
 
