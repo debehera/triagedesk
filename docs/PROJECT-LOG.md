@@ -16,6 +16,7 @@ One entry per working day. Hours are filled in by the builder; everything else i
 | 10 | 2026-12-12 | 2 | Eval set, metrics, runner, first dev run | Done |
 | 11 | 2026-12-12 | 3 | Eval-driven fixes, Claude Code setup | Done |
 | 12 | 2026-12-13 | 2 | FastAPI web demo, abuse controls, trace UI | Done |
+| 13 | 2026-12-13 | 2 | Docker, Render deploy, holdout run, traceability | Done |
 ---
 
 ## Day 1 - Scope, requirements, blueprint

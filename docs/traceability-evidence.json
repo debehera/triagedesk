@@ -431,6 +431,10 @@
   [
    "tests/test_run_evals.py",
    "def test_a_passing_run_writes_both_reports_and_exits_zero"
+  ],
+  [
+   "README.md",
+   "Injection resistance"
   ]
  ],
  "FR-62": [
@@ -441,6 +445,10 @@
   [
    "evals/run_evals.py",
    "Gate: "
+  ],
+  [
+   "README.md",
+   "fails the gate"
   ]
  ],
  "FR-70": [
@@ -693,6 +701,10 @@
   [
    "render.yaml",
    "triagedesk"
+  ],
+  [
+   "README.md",
+   "onrender.com"
   ]
  ],
  "US-7": [
@@ -743,6 +755,10 @@
   [
    "docs/04-decision-log.md",
    "takes about a minute to wake"
+  ],
+  [
+   "README.md",
+   "Free hosting sleeps"
   ]
  ],
  "NFR-5": [
@@ -807,6 +823,10 @@
   [
    "docs/04-decision-log.md",
    "sleeps after 15 minutes"
+  ],
+  [
+   "README.md",
+   "Free hosting sleeps"
   ]
  ]
 }
