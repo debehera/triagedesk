@@ -1,0 +1,31 @@
+# Render Blueprint for the TriageDesk demo (one free web service built from the Dockerfile).
+# Secrets are NOT stored here: ANTHROPIC_API_KEY is entered in the Render dashboard (sync: false).
+services:
+  - type: web
+    name: triagedesk
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: TRUSTED_PROXY
+        value: "true"
+      - key: AUDIT_LOG_PATH
+        value: /tmp/audit.jsonl
+      - key: DAILY_CALL_CAP
+        value: "150"
+      - key: RATE_LIMIT_PER_MINUTE
+        value: "5"
+      - key: MAX_CONCURRENT_TRIAGES
+        value: "2"
+      - key: REQUEST_TIMEOUT_SECONDS
+        value: "60"
+      - key: MODEL_CLASSIFIER
+        value: claude-haiku-5-5
+      - key: MODEL_SUMMARIZER
+        value: claude-haiku-5-5
+      - key: MODEL_DIAGNOSTICS
+        value: claude-sonnet-5-5
+      - key: MODEL_RESOLVER
+        value: claude-sonnet-5-5

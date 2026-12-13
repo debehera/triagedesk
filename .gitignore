@@ -16,6 +16,8 @@ logs/
 # Scratch eval reports stay local; a report named day*.json is meant to be committed
 evals/reports/*.json
 !evals/reports/day*.json
+# The one-shot Day 13 holdout report is committed unchanged
+!evals/reports/holdout*.json
 
 # Editors / OS
 .DS_Store
