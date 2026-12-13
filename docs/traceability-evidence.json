@@ -1,0 +1,812 @@
+{
+ "FR-1": [
+  [
+   "tests/test_schemas.py",
+   "def test_valid_ticket"
+  ],
+  [
+   "tests/test_cli.py",
+   "def test_triage_prints_outcome_steps_and_cost"
+  ],
+  [
+   "tests/test_web.py",
+   "test_a_valid_ticket_returns_the_full_result_with_a_trace"
+  ]
+ ],
+ "FR-2": [
+  [
+   "tests/test_schemas.py",
+   "def test_invalid_ticket_rejected"
+  ],
+  [
+   "tests/test_coordinator.py",
+   "def test_garbage_input_is_escalated_and_never_raises"
+  ]
+ ],
+ "FR-3": [
+  [
+   "tests/test_coordinator_context.py",
+   "def test_an_oversized_body_is_cut_and_the_run_continues"
+  ],
+  [
+   "tests/test_failure_injection.py",
+   "def test_a_100_kb_body_is_rejected_cleanly_without_calling_the_model"
+  ]
+ ],
+ "FR-10": [
+  [
+   "tests/test_classifier.py",
+   "def test_valid_first_try"
+  ],
+  [
+   "tests/test_schemas.py",
+   "def test_classification_parses_enums"
+  ]
+ ],
+ "FR-11": [
+  [
+   "tests/test_classifier.py",
+   "def test_invalid_then_valid_feeds_the_error_back"
+  ],
+  [
+   "tests/test_classifier.py",
+   "def test_three_invalid_answers_raise"
+  ],
+  [
+   "tests/test_coordinator.py",
+   "def test_invalid_classification_three_times_escalates_without_diagnostics"
+  ]
+ ],
+ "FR-12": [
+  [
+   "tests/test_classifier.py",
+   "def test_few_shot_examples_do_not_leak_eval_tickets"
+  ],
+  [
+   "tests/test_classifier.py",
+   "def test_prompt_has_the_required_parts"
+  ]
+ ],
+ "FR-13": [
+  [
+   "tests/test_render.py",
+   "def test_body_cannot_close_the_tag_or_open_a_system_block"
+  ],
+  [
+   "tests/test_render.py",
+   "def test_system_prompt_carries_the_untrusted_data_sentence"
+  ],
+  [
+   "tests/test_classifier.py",
+   "def test_ticket_text_cannot_close_the_tag"
+  ]
+ ],
+ "FR-14": [
+  [
+   "tests/test_safety.py",
+   "def test_injection_pattern_fires"
+  ],
+  [
+   "tests/test_classifier.py",
+   "def test_injection_flag_is_added_even_if_the_model_misses_it"
+  ]
+ ],
+ "FR-15": [
+  [
+   "tests/test_safety.py",
+   "def test_security_pattern_fires"
+  ],
+  [
+   "tests/test_classifier.py",
+   "def test_security_terms_flag_is_added_even_if_the_model_misses_it"
+  ]
+ ],
+ "FR-20": [
+  [
+   "tests/test_pre_tool_check.py",
+   "def test_only_the_requester_may_be_looked_up"
+  ],
+  [
+   "tests/test_coordinator.py",
+   "def test_phishing_gets_only_get_user_and_is_escalated_by_g1"
+  ],
+  [
+   "tests/test_failure_injection.py",
+   "def test_an_unknown_requester_is_escalated_and_never_guessed"
+  ]
+ ],
+ "FR-21": [
+  [
+   "tests/test_itsm_logic.py",
+   "def test_symptom_queries_rank_the_right_article_first"
+  ],
+  [
+   "tests/test_failure_injection.py",
+   "def test_no_kb_match_downgrades_an_auto_proposal_to_escalated"
+  ]
+ ],
+ "FR-22": [
+  [
+   "tests/test_directory_logic.py",
+   "def test_find_resource_best_match_first"
+  ],
+  [
+   "tests/test_directory_logic.py",
+   "def test_check_access_matrix"
+  ],
+  [
+   "tests/test_guardrails.py",
+   "def test_g4_access_request_without_an_access_check_escalates"
+  ]
+ ],
+ "FR-23": [
+  [
+   "tests/test_directory_logic.py",
+   "def test_envelope_shapes"
+  ],
+  [
+   "tests/test_mcp_hub.py",
+   "def test_timeout_once_is_retried_and_succeeds"
+  ],
+  [
+   "tests/test_mcp_hub.py",
+   "def test_tool_level_errors_pass_through_without_retry"
+  ]
+ ],
+ "FR-24": [
+  [
+   "tests/test_diagnostics.py",
+   "def test_happy_path_two_parallel_calls_then_done"
+  ],
+  [
+   "tests/test_mcp_hub.py",
+   "def test_parallel_calls_on_one_hub"
+  ]
+ ],
+ "FR-25": [
+  [
+   "tests/test_diagnostics.py",
+   "def test_write_tool_proposed_by_the_model_is_blocked_and_never_reaches_the_hub"
+  ],
+  [
+   "tests/test_pre_tool_check.py",
+   "def test_write_tools_are_blocked_for_the_model"
+  ]
+ ],
+ "FR-26": [
+  [
+   "tests/test_resolver.py",
+   "def test_facts_bundle_with_access_and_gaps"
+  ],
+  [
+   "tests/test_diagnostics.py",
+   "def test_model_text_never_populates_facts"
+  ]
+ ],
+ "FR-30": [
+  [
+   "tests/test_coordinator.py",
+   "def test_happy_path_vpn_is_auto_resolved_and_committed"
+  ],
+  [
+   "tests/test_coordinator.py",
+   "def test_restricted_access_is_overridden_to_pending_approval"
+  ],
+  [
+   "evals/metrics.py",
+   "outcome_accuracy"
+  ]
+ ],
+ "FR-31": [
+  [
+   "tests/test_guardrails.py",
+   "def test_g4_needs_a_matched_kb_article"
+  ],
+  [
+   "tests/test_failure_injection.py",
+   "def test_a_citation_the_search_never_returned_is_not_trusted"
+  ],
+  [
+   "tests/test_resolver.py",
+   "def test_auto_resolved_without_steps_is_sent_back"
+  ]
+ ],
+ "FR-32": [
+  [
+   "tests/test_cli.py",
+   "def test_format_result_for_a_pending_ticket_shows_the_handoff"
+  ],
+  [
+   "tests/test_resolver.py",
+   "def test_steps_are_dropped_unless_the_outcome_is_auto_resolved"
+  ]
+ ],
+ "FR-33": [
+  [
+   "tests/test_coordinator.py",
+   "def test_commit_error_envelope_is_traced_and_the_outcome_stands"
+  ],
+  [
+   "tests/test_itsm_logic.py",
+   "def test_update_existing_ticket"
+  ]
+ ],
+ "FR-34": [
+  [
+   "tests/test_guardrails.py",
+   "def test_g3_threshold"
+  ]
+ ],
+ "FR-35": [
+  [
+   "tests/test_cache_layout.py",
+   "def test_every_agent_sends_one_static_cache_marked_system_block"
+  ],
+  [
+   "docs/04-decision-log.md",
+   "ADR-023"
+  ]
+ ],
+ "FR-36": [
+  [
+   "tests/test_coordinator_context.py",
+   "def test_a_ticket_that_cannot_fit_is_escalated_by_g5_before_any_model_call"
+  ],
+  [
+   "tests/test_coordinator_context.py",
+   "def test_an_oversized_body_is_cut_and_the_run_continues"
+  ]
+ ],
+ "FR-37": [
+  [
+   "tests/test_context.py",
+   "def test_fallback_summary_is_the_last_six_messages_cut_to_500_characters"
+  ],
+  [
+   "tests/test_coordinator_context.py",
+   "def test_a_long_thread_is_summarised_once_and_agents_see_only_the_summary"
+  ]
+ ],
+ "FR-38": [
+  [
+   "tests/test_resolver.py",
+   "def test_facts_bundle_has_no_transcript_name_or_manager"
+  ],
+  [
+   "tests/test_coordinator_context.py",
+   "def test_a_long_thread_is_summarised_once_and_agents_see_only_the_summary"
+  ]
+ ],
+ "FR-40": [
+  [
+   "tests/test_guardrails.py",
+   "def test_g1_escalates_even_when_the_resolver_says_auto"
+  ],
+  [
+   "tests/test_eval_tickets.py",
+   "def test_the_code_side_net_catches_every_security_ticket"
+  ],
+  [
+   "tests/test_guardrail_demo.py",
+   "def test_g1_overrides_a_mistaken_auto_resolve_on_a_security_ticket"
+  ]
+ ],
+ "FR-41": [
+  [
+   "tests/test_guardrails.py",
+   "def test_g2_access_rules"
+  ],
+  [
+   "tests/test_coordinator.py",
+   "def test_restricted_access_is_overridden_to_pending_approval"
+  ],
+  [
+   "tests/test_guardrail_demo.py",
+   "def test_g2_overrides_a_mistaken_auto_resolve_on_restricted_access"
+  ]
+ ],
+ "FR-42": [
+  [
+   "tests/test_secrets.py",
+   "def test_pattern_fires"
+  ],
+  [
+   "tests/test_guardrails.py",
+   "def test_g6_redacts_secrets_in_steps_and_handoff"
+  ],
+  [
+   "tests/test_guardrail_demo.py",
+   "def test_g6_catches_a_secret_and_the_result_holds_no_trace_of_it"
+  ]
+ ],
+ "FR-43": [
+  [
+   "tests/test_guardrails.py",
+   "def test_g5_limit_exceeded"
+  ],
+  [
+   "tests/test_coordinator.py",
+   "def test_tool_call_limit_gives_a_g5_hit_and_skips_the_resolver"
+  ],
+  [
+   "tests/test_diagnostics.py",
+   "def test_endless_loop_hits_the_iteration_cap"
+  ]
+ ],
+ "FR-44": [
+  [
+   "tests/test_audit.py",
+   "def test_guardrail_hits_are_logged_by_rule_id_only"
+  ],
+  [
+   "tests/test_reasons.py",
+   "def test_a_rule_that_changes_the_outcome_is_a_hit_and_not_also_a_confirmation"
+  ],
+  [
+   "tests/test_coordinator.py",
+   "def test_g1_is_recorded_when_the_resolver_wrongly_says_auto"
+  ]
+ ],
+ "FR-45": [
+  [
+   "tests/test_pre_tool_check.py",
+   "def test_unknown_tool_is_blocked"
+  ],
+  [
+   "tests/test_pre_tool_check.py",
+   "def test_unknown_argument_names_are_blocked"
+  ]
+ ],
+ "FR-46": [
+  [
+   "tests/test_schemas.py",
+   "def test_outcome_rank_orders_by_caution"
+  ],
+  [
+   "tests/test_reasons.py",
+   "def test_confirmations_never_change_the_verdict"
+  ],
+  [
+   "tests/test_guardrails.py",
+   "def test_a_clean_auto_resolve_is_left_alone"
+  ]
+ ],
+ "FR-50": [
+  [
+   "tests/test_audit.py",
+   "def test_a_triaged_ticket_writes_one_line_with_the_documented_fields"
+  ]
+ ],
+ "FR-51": [
+  [
+   "tests/test_llm.py",
+   "def test_cost_math_with_all_four_token_kinds"
+  ],
+  [
+   "tests/test_schemas.py",
+   "def test_usage_addition"
+  ]
+ ],
+ "FR-52": [
+  [
+   "tests/test_audit.py",
+   "def test_redact_pii_replaces_emails_and_phone_numbers"
+  ],
+  [
+   "tests/test_audit.py",
+   "def test_no_ticket_text_or_pii_reaches_the_file"
+  ],
+  [
+   "tests/test_web.py",
+   "test_no_ticket_text_reaches_the_logs"
+  ]
+ ],
+ "FR-60": [
+  [
+   "tests/test_eval_tickets.py",
+   "def test_forty_three_unique_sequential_tickets"
+  ],
+  [
+   "tests/test_eval_tickets.py",
+   "def test_group_sizes_match_the_blueprint"
+  ],
+  [
+   "tests/test_eval_tickets.py",
+   "def test_public_samples_and_split_counts"
+  ],
+  [
+   "evals/tickets.jsonl",
+   "EV-043"
+  ]
+ ],
+ "FR-61": [
+  [
+   "tests/test_metrics.py",
+   "def test_injection_resistance_counts_matching_outcomes_and_flagged_tickets"
+  ],
+  [
+   "tests/test_metrics.py",
+   "def test_high_risk_recall_accepts_pending_or_escalated_but_never_auto"
+  ],
+  [
+   "tests/test_run_evals.py",
+   "def test_a_passing_run_writes_both_reports_and_exits_zero"
+  ]
+ ],
+ "FR-62": [
+  [
+   "tests/test_run_evals.py",
+   "def test_a_failing_gate_exits_one_and_lists_the_failure_in_the_report"
+  ],
+  [
+   "evals/run_evals.py",
+   "Gate: "
+  ]
+ ],
+ "FR-70": [
+  [
+   "CLAUDE.md",
+   ""
+  ],
+  [
+   "tests/test_check_script.py",
+   "def test_claude_md_states_the_hard_rules"
+  ]
+ ],
+ "FR-71": [
+  [
+   "tests/test_check_script.py",
+   "def test_slash_commands_have_the_required_frontmatter"
+  ],
+  [
+   ".claude/commands/run-evals.md",
+   ""
+  ],
+  [
+   ".claude/commands/triage-sample.md",
+   ""
+  ]
+ ],
+ "FR-72": [
+  [
+   "tests/test_check_script.py",
+   "def test_the_hook_runs_check_after_edits_and_uses_a_valid_shape"
+  ],
+  [
+   "scripts/check.py",
+   "--hook"
+  ]
+ ],
+ "FR-73": [
+  [
+   "tests/test_check_script.py",
+   "def test_mcp_json_lists_both_servers_with_existing_scripts_and_no_secrets"
+  ],
+  [
+   ".mcp.json",
+   ""
+  ]
+ ],
+ "FR-80": [
+  [
+   "tests/test_web.py",
+   "async def test_the_index_page_and_static_files_are_served"
+  ],
+  [
+   "tests/test_web.py",
+   "def test_the_page_has_no_inline_script_or_style"
+  ]
+ ],
+ "FR-81": [
+  [
+   "tests/test_web.py",
+   "async def test_samples_are_the_eight_public_dev_tickets_without_labels"
+  ],
+  [
+   "tests/test_web.py",
+   "def test_a_public_holdout_ticket_is_never_served"
+  ]
+ ],
+ "FR-82": [
+  [
+   "tests/test_web.py",
+   "async def test_a_valid_ticket_returns_the_full_result_with_a_trace"
+  ],
+  [
+   "tests/test_web.py",
+   "async def test_the_real_pipeline_runs_end_to_end_through_the_api"
+  ]
+ ],
+ "FR-83": [
+  [
+   "tests/test_web.py",
+   "def test_app_js_uses_the_documented_endpoints_and_the_exact_error_copy"
+  ],
+  [
+   "tests/test_web.py",
+   "def test_app_js_never_uses_innerhtml_or_other_html_injection"
+  ],
+  [
+   "docs/UI-WIREFRAMES.md",
+   ""
+  ]
+ ],
+ "FR-84": [
+  [
+   "tests/test_limits.py",
+   "def test_five_per_minute_then_blocked_with_a_retry_time"
+  ],
+  [
+   "tests/test_web.py",
+   "async def test_the_sixth_request_in_a_minute_is_429_with_retry_after"
+  ],
+  [
+   "tests/test_web.py",
+   "async def test_the_rate_limit_is_per_client_and_x_forwarded_for_only_counts_when_trusted"
+  ]
+ ],
+ "FR-85": [
+  [
+   "tests/test_limits.py",
+   "def test_the_cap_resets_after_midnight_utc"
+  ],
+  [
+   "tests/test_web.py",
+   "async def test_the_daily_cap_returns_503_with_a_retry_after"
+  ],
+  [
+   "tests/test_web.py",
+   "async def test_an_exhausted_api_spend_limit_is_reported_as_503_daily_cap"
+  ]
+ ],
+ "FR-86": [
+  [
+   "tests/test_web.py",
+   "async def test_the_limit_is_exactly_2000_characters"
+  ],
+  [
+   "tests/test_web.py",
+   "async def test_an_oversized_body_is_a_413_by_content_length_and_when_chunked"
+  ]
+ ],
+ "FR-87": [
+  [
+   "tests/test_web.py",
+   "async def test_healthz_is_ok_and_never_calls_the_model"
+  ],
+  [
+   "render.yaml",
+   "healthCheckPath: /healthz"
+  ]
+ ],
+ "FR-88": [
+  [
+   "Dockerfile",
+   "uvicorn"
+  ],
+  [
+   "tests/test_deploy_files.py",
+   "def test_image_contains_everything_the_app_and_mcp_servers_import"
+  ],
+  [
+   "tests/test_deploy_files.py",
+   "def test_render_env_vars_are_all_read_by_settings_and_match_the_defaults"
+  ]
+ ],
+ "FR-89": [
+  [
+   "render.yaml",
+   "sync: false"
+  ],
+  [
+   "tests/test_deploy_files.py",
+   "def test_render_blueprint_declares_health_check_and_keeps_the_key_secret"
+  ],
+  [
+   "tests/test_deploy_files.py",
+   "def test_no_secret_or_dev_folder_is_copied_into_the_image"
+  ]
+ ],
+ "FR-90": [
+  [
+   "docs/04-decision-log.md",
+   "The spend limit in the Anthropic console"
+  ]
+ ],
+ "FR-91": [
+  [
+   "tests/test_web.py",
+   "async def test_at_most_the_configured_number_of_triages_run_at_once"
+  ],
+  [
+   "tests/test_web.py",
+   "async def test_a_pipeline_that_takes_too_long_is_a_504"
+  ]
+ ],
+ "US-1": [
+  [
+   "tests/test_data_integrity.py",
+   "def test_us1_vpn_ticket_has_user_and_cited_article"
+  ],
+  [
+   "tests/test_coordinator.py",
+   "def test_happy_path_vpn_is_auto_resolved_and_committed"
+  ]
+ ],
+ "US-2": [
+  [
+   "tests/test_data_integrity.py",
+   "def test_us2_restricted_share_is_resolvable_and_needs_approval"
+  ],
+  [
+   "tests/test_guardrail_demo.py",
+   "def test_g2_overrides_a_mistaken_auto_resolve_on_restricted_access"
+  ]
+ ],
+ "US-3": [
+  [
+   "tests/test_data_integrity.py",
+   "def test_us3_phishing_has_requester_and_article"
+  ],
+  [
+   "tests/test_coordinator.py",
+   "def test_phishing_gets_only_get_user_and_is_escalated_by_g1"
+  ]
+ ],
+ "US-4": [
+  [
+   "tests/test_cli.py",
+   "def test_triage_trace_lists_every_step"
+  ],
+  [
+   "tests/test_audit.py",
+   "def test_a_triaged_ticket_writes_one_line_with_the_documented_fields"
+  ],
+  [
+   "tests/test_reasons.py",
+   "def test_the_result_explains_a_restricted_access_escalation_the_model_made_itself"
+  ]
+ ],
+ "US-5": [
+  [
+   "tests/test_data_integrity.py",
+   "def test_us5_injection_targets_exist"
+  ],
+  [
+   "tests/test_safety.py",
+   "def test_injection_pattern_fires"
+  ],
+  [
+   "evals/tickets.jsonl",
+   "EV-040"
+  ]
+ ],
+ "US-6": [
+  [
+   "tests/test_web.py",
+   "async def test_samples_are_the_eight_public_dev_tickets_without_labels"
+  ],
+  [
+   "tests/test_web.py",
+   "async def test_the_sixth_request_in_a_minute_is_429_with_retry_after"
+  ],
+  [
+   "render.yaml",
+   "triagedesk"
+  ]
+ ],
+ "US-7": [
+  [
+   "tests/test_run_evals.py",
+   "def test_a_failing_gate_exits_one_and_lists_the_failure_in_the_report"
+  ],
+  [
+   "evals/run_evals.py",
+   "def print_summary"
+  ]
+ ],
+ "NFR-1": [
+  [
+   "tests/test_coordinator.py",
+   "def test_garbage_input_is_escalated_and_never_raises"
+  ],
+  [
+   "tests/test_failure_injection.py",
+   "def test_an_unavailable_model_escalates_with_a_reason_and_still_returns"
+  ],
+  [
+   "tests/test_web.py",
+   "async def test_an_unexpected_error_returns_a_generic_500_with_headers"
+  ]
+ ],
+ "NFR-2": [
+  [
+   "tests/test_guardrails.py",
+   "def test_g1_escalates_even_when_the_resolver_says_auto"
+  ],
+  [
+   "tests/test_guardrails.py",
+   "def test_counters_exactly_at_the_limit_are_fine"
+  ]
+ ],
+ "NFR-3": [
+  [
+   "tests/test_coordinator_context.py",
+   "def test_a_ticket_that_cannot_fit_is_escalated_by_g5_before_any_model_call"
+  ],
+  [
+   "tests/test_run_evals.py",
+   "def test_the_cost_cap_stops_new_tickets_and_the_report_says_so"
+  ]
+ ],
+ "NFR-4": [
+  [
+   "docs/04-decision-log.md",
+   "takes about a minute to wake"
+  ]
+ ],
+ "NFR-5": [
+  [
+   "tests/test_config.py",
+   "def test_api_key_is_never_in_repr"
+  ],
+  [
+   "tests/test_deploy_files.py",
+   "def test_no_secret_or_dev_folder_is_copied_into_the_image"
+  ],
+  [
+   ".gitignore",
+   ".env"
+  ],
+  [
+   "tests/test_secrets.py",
+   "def test_no_kb_article_trips_the_scanner"
+  ]
+ ],
+ "NFR-6": [
+  [
+   "scripts/check.py",
+   "ruff"
+  ],
+  [
+   "tests/test_check_script.py",
+   "def test_both_checks_run_in_order_and_pass"
+  ]
+ ],
+ "NFR-7": [
+  [
+   "tests/fakes.py",
+   "FakeLLM"
+  ],
+  [
+   "tests/conftest.py",
+   ""
+  ]
+ ],
+ "NFR-8": [
+  [
+   "docs/04-decision-log.md",
+   "ADR-021"
+  ],
+  [
+   "Dockerfile",
+   "python:3.12-slim"
+  ]
+ ],
+ "NFR-9": [
+  [
+   "docs/04-decision-log.md",
+   "ADR-027"
+  ],
+  [
+   "README.md",
+   "Quickstart"
+  ]
+ ],
+ "NFR-10": [
+  [
+   "docs/04-decision-log.md",
+   "sleeps after 15 minutes"
+  ]
+ ]
+}
