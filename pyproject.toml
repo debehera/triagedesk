@@ -1,6 +1,6 @@
 [project]
 name = "triagedesk"
-version = "0.1.0"
+version = "1.0.0"
 description = "IT incident triage and resolution agent built on Claude (CCAR-F capstone)"
 requires-python = ">=3.11"
 

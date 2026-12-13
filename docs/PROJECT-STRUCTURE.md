@@ -1,101 +1,92 @@
-# TriageDesk - Project Structure (v1.0)
+# TriageDesk - Project Structure (v1.0, as built)
 
 | | |
 |---|---|
-| **Status** | Final for v1.0 (Day 2, revision 1.1) |
+| **Status** | Final for v1.0 and synchronised with the repository on Day 14 (revision 1.2); first written on Day 2 (revision 1.1) |
 | **Replaces** | Blueprint A4 (`it-triage-agent/` layout). The repository is named `triagedesk`; A4 is updated to match |
-| **Legend** | `[exists]` already in the repo after Day 2; `[Day N]` created on that day; `[gen]` generated at runtime, git-ignored |
+| **Legend** | Every path below exists in the repository at `v1.0.0`, except `[gen]` paths that are generated at runtime and git-ignored |
 
 ---
 
-## 1. Full tree (end of Day 14)
+## 1. Full tree (as built)
 
 ```text
 triagedesk/
-├── README.md                     [exists, rewritten Day 14]  what it is, results table, demo link, run steps
-├── CLAUDE.md                     [exists, Day 11 extended]   rules for Claude Code in this repo
-├── LICENSE                       [Day 14]                    MIT
-├── Dockerfile                    [Day 13]                    image for Render
-├── .dockerignore                 [Day 13]
-├── render.yaml                   [Day 13]                    Render service definition
-├── .env.example                  [exists]                    every variable, no secrets
-├── .gitignore  .gitattributes    [exists]                    LF line endings (ADR-021)
-├── .mcp.json                     [Day 11]                    project-scoped MCP servers for Claude Code
-├── pyproject.toml                [exists]                    pytest and ruff settings
-├── requirements.txt              [exists]                    pinned minimums (mcp<2, ADR-011)
+├── README.md                     what it is, live demo, results, how to run
+├── CHANGELOG.md                  v1.0.0 release notes
+├── LICENSE                       MIT
+├── SECURITY.md                   how to report a problem
+├── CLAUDE.md                     rules for Claude Code in this repo
+├── Dockerfile  .dockerignore     image for Render (only src, mcp_servers, data and the ticket file)
+├── render.yaml                   Render service definition (the API key is a dashboard secret)
+├── .env.example                  every variable, no secrets
+├── .gitignore  .gitattributes    LF line endings (ADR-021)
+├── .mcp.json                     project-scoped MCP servers for Claude Code
+├── pyproject.toml                pytest and ruff settings
+├── requirements.txt              pinned minimums (mcp<2, ADR-011)
 │
+├── .github/workflows/ci.yml      ruff + offline tests on every push and pull request
 ├── .claude/
-│   ├── settings.json             [Day 11]                    permissions and hook
-│   └── commands/
-│       ├── run-evals.md          [Day 11]
-│       └── triage-sample.md      [Day 11]
-├── .vscode/settings.json         [exists]                    pytest + ruff, no OS-specific paths
+│   ├── settings.json             permissions and the lint hook
+│   └── commands/  run-evals.md  triage-sample.md
+├── .vscode/settings.json         pytest + ruff, no OS-specific paths
 │
 ├── docs/
-│   ├── PRD.md                    [exists]                    requirements (what and why)
-│   ├── 09-implementation-blueprint.md [exists]               day-by-day plan; single source of truth
-│   ├── ARCHITECTURE.md  SCHEMA.md  API.md                    [exists] Day 2 design set
-│   ├── UI-WIREFRAMES.md  PROJECT-STRUCTURE.md                [exists] Day 2 design set
-│   ├── PROJECT-LOG.md            [exists]                    one entry per day (hours, done, blockers)
-│   ├── 00-scope.md ... 08-project-plan.md                    [exists] Day 1 planning docs (banners added)
-│   ├── 04-decision-log.md        [exists]                    ADRs; appended when a decision changes
-│   ├── 10-traceability.md        [Day 13, generated]         requirement -> code -> test
-│   ├── handoff/day-02.md ... day-14.md                       [one per day] state for the next day's chat
-│   └── assets/                   [Days 12-14]                screenshots, demo GIF
+│   ├── PRD.md                    requirements (what and why)
+│   ├── 09-implementation-blueprint.md   day-by-day plan and contracts
+│   ├── ARCHITECTURE.md  SCHEMA.md  API.md  UI-WIREFRAMES.md  PROJECT-STRUCTURE.md   design set, as built
+│   ├── DESIGN-DECISIONS.md       six decisions with trade-offs and evidence
+│   ├── 04-decision-log.md        ADR-001 to ADR-028
+│   ├── 10-traceability.md        requirement -> evidence (generated)
+│   ├── traceability-evidence.json   the evidence map the script checks
+│   ├── PROJECT-LOG.md            one row per day
+│   ├── 00-scope.md ... 08-project-plan.md   Day 1 planning documents (history)
+│   ├── handoff/day-02.md ... day-14.md      state at the end of each day
+│   └── assets/                   README screenshots and the social preview image
 │
-├── data/                         [exists]                    reference data (read-only at runtime)
-│   ├── users.json  resources.json  access.json  kb.json  pricing.json
-│   └── tickets_seed.json         [Day 4]                     initial ITSM tickets
+├── data/                         reference data (read-only at runtime)
+│   └── users.json  resources.json  access.json  kb.json  pricing.json  tickets_seed.json
 │
 ├── mcp_servers/                  MCP servers (stdio). Never print to stdout
-│   ├── hello_server.py  hello_client.py   [exists]           Day 1 learning example
-│   ├── common.py                 [Day 3]                     ok()/err() envelope helpers
-│   ├── directory_logic.py        [Day 3]                     pure functions (no MCP import)
-│   ├── directory_server.py       [Day 3]                     get_user, find_resource, check_access
-│   ├── itsm_logic.py             [Day 4]                     pure functions + in-memory ticket store
-│   └── itsm_server.py            [Day 4]                     search_kb, get_ticket, update_ticket, add_comment
+│   ├── hello_server.py  hello_client.py   Day 1 learning example
+│   ├── common.py                 ok()/err() envelope helpers
+│   ├── directory_logic.py  directory_server.py   get_user, find_resource, check_access
+│   └── itsm_logic.py  itsm_server.py             search_kb, get_ticket, update_ticket, add_comment
 │
 ├── src/
-│   ├── __init__.py               [exists]
-│   ├── config.py                 [exists]                    Settings from environment
-│   ├── schemas.py                [exists]                    every Pydantic model and enum
-│   ├── data.py                   [Day 3]                     JSON loaders and eligibility helper
-│   ├── safety.py                 [Days 6-7]                  injection/secret/security-term detectors, redaction
-│   ├── guardrails.py             [Day 7]                     G1-G7 and the pre-tool check; pure functions
-│   ├── llm.py                    [Day 5]                     Anthropic wrapper: retries, caching, forced tools
-│   ├── mcp_hub.py                [Day 5]                     starts both servers once, routes tool calls
-│   ├── context.py                [Day 9]                     thread summarisation and token budget
-│   ├── cost.py                   [Day 9]                     token to dollar maths from data/pricing.json
-│   ├── audit.py                  [Day 9]                     JSONL audit log (redacted)
-│   ├── coordinator.py            [Day 8]                     triage(): the single entry point
-│   ├── cli.py                    [Day 8]                     python -m src.cli
-│   ├── prompts/
-│   │   ├── __init__.py  render.py                            render_ticket(): the only way ticket text enters a prompt
-│   │   └── classifier.py  diagnostics.py  resolver.py  summarizer.py
-│   ├── agents/
-│   │   ├── __init__.py           [exists]
-│   │   └── classifier.py  diagnostics.py  resolver.py        [Days 5-8]
-│   └── web/                      [Day 12]
-│       ├── __init__.py  app.py  limits.py
-│       └── static/ index.html  app.js  style.css
+│   ├── config.py                 Settings from environment
+│   ├── schemas.py                every Pydantic model and enum (the contract)
+│   ├── schema_utils.py           JSON schema for forced tools
+│   ├── data.py                   JSON loaders and the eligibility helper
+│   ├── safety.py                 injection, security-term and secret detectors, redaction
+│   ├── guardrails.py             G1-G7 and the pre-tool check (pure functions)
+│   ├── llm.py                    Anthropic wrapper: retries, caching, cost, spend-limit handling
+│   ├── cost.py                   token to dollar maths from data/pricing.json
+│   ├── mcp_hub.py                starts both servers once, routes tool calls
+│   ├── context.py                thread summarisation and the token budget
+│   ├── audit.py                  JSONL audit log (redacted)
+│   ├── coordinator.py            triage(): the single entry point
+│   ├── evalset.py                loads and selects the labelled tickets
+│   ├── cli.py                    python -m src.cli
+│   ├── prompts/                  render.py (the only way ticket text enters a prompt), classifier, diagnostics, resolver, summarizer
+│   ├── agents/                   classifier.py  diagnostics.py  resolver.py
+│   └── web/                      app.py  limits.py  static/ (index.html, app.js, style.css, favicon.svg)
 │
 ├── evals/
-│   ├── tickets.jsonl             [Days 6-10]                 43 labelled tickets (8 public)
-│   ├── labels-notes.md  FAILURES.md  iterations.md           [Days 10-11]
-│   ├── metrics.py  run_evals.py  classify_only.py            [Day 10]
-│   └── reports/                  [gen]                       committed run summaries only
+│   ├── tickets.jsonl             43 labelled tickets (24 dev, 19 holdout, 8 public samples)
+│   ├── labels-notes.md  FAILURES.md  iterations.md
+│   ├── metrics.py  run_evals.py  classify_only.py
+│   └── reports/                  committed: day10-dev, day11-dev, holdout-2026-12-13 (.md and .json)
 │
-├── scripts/                      opt-in tools; may cost money
-│   ├── check.py                  [Day 3]                     lint + tests + data checks in one command
-│   ├── cache_check.py  smoke_*.py                            [Days 5-9] live checks
-│   └── traceability.py           [Day 13]
+├── scripts/                      opt-in tools; some cost money
+│   ├── check.py                  ruff + tests in one command (also the hook)
+│   ├── cache_check.py  cache_report.py  guardrail_demo.py  smoke_diagnose.py  smoke_pipeline.py   live checks
+│   ├── export_ticket.py  export_examples.py              helpers
+│   └── traceability.py           check and write docs/10-traceability.md
 │
-├── tests/                        offline only; never call the real API
-│   ├── fakes.py  conftest.py     [Day 5]                     FakeLLM, FakeHub
-│   ├── test_schemas.py  test_config.py  test_data_integrity.py   [exists]
-│   └── test_*.py                 [Days 3-12]                 one file per module
-│
-└── logs/                         [gen, git-ignored]          audit.jsonl
+├── examples/tickets/             phishing.json  vague.json (inputs for the CLI)
+├── tests/                        38 test files, offline only; never call the real API (fakes.py has FakeLLM and FakeHub)
+└── logs/                         [gen, git-ignored] audit.jsonl
 ```
 
 ## 2. Folder responsibilities
@@ -139,7 +130,7 @@ flowchart TD
 4. `web/`, `cli.py` and `evals/` are thin callers of `triage()`; none contains decision logic.
 5. MCP servers contain no model calls.
 
-## 4. Where future code goes (day to file)
+## 4. Where the code went (day to file)
 
 | Day | New files | Modified |
 |-----|-----------|----------|
@@ -153,8 +144,8 @@ flowchart TD
 | 10 | `evals/metrics.py`, `run_evals.py`, `classify_only.py` | `evals/tickets.jsonl` (to 43) |
 | 11 | `.claude/*`, `.mcp.json`, `evals/FAILURES.md` | prompts and guardrails as needed |
 | 12 | `src/web/*`, `tests/test_web.py`, `test_limits.py` | `README.md` |
-| 13 | `Dockerfile`, `.dockerignore`, `render.yaml`, `scripts/traceability.py`, `docs/10-traceability.md` | - |
-| 14 | `LICENSE`, `docs/assets/*` | `README.md`, `docs/PROJECT-LOG.md` |
+| 13 | `Dockerfile`, `.dockerignore`, `render.yaml`, `scripts/traceability.py`, `docs/10-traceability.md`, holdout report | `README.md`, ADR-027, ADR-028 |
+| 14 | `LICENSE`, `CHANGELOG.md`, `SECURITY.md`, `.github/workflows/ci.yml`, `docs/DESIGN-DECISIONS.md`, `docs/assets/*` | `README.md`, design docs (as built), `CLAUDE.md` |
 
 ## 5. Configuration files
 
@@ -164,7 +155,7 @@ flowchart TD
 | `requirements.txt` | Runtime and dev dependencies; `mcp[cli]>=1.2,<2` |
 | `.env.example` | Names and defaults for every setting; copied to `.env` locally (never committed) |
 | `.gitattributes` | `* text=auto eol=lf` so Windows and Linux agree (ADR-021) |
-| `.gitignore` | `.env`, `.venv`, `logs/`, caches |
+| `.gitignore` | `.env`, `.venv`, `logs/`, caches, scratch eval reports (committed reports are `day*.json` and `holdout*.json`) |
 | `.vscode/settings.json` | Enables pytest and ruff; no OS-specific interpreter path |
 
 ## 6. Why this structure
@@ -173,5 +164,5 @@ flowchart TD
 - **Logic separated from transport.** `*_logic.py` files hold pure functions; `*_server.py` files are thin MCP wrappers. Most testing needs no subprocess.
 - **One entry point.** `triage()` is called identically by the CLI, the evals and the web app, so what is measured is what is demoed.
 - **Money is opt-in.** Only `evals/` and `scripts/smoke_*.py` can call the API; `pytest` is free and offline.
-- **Flat and small.** About 20 source modules, each under a few hundred lines, so a reviewer can read the whole system in an hour.
+- **Flat and small.** About 25 source modules, each under a few hundred lines, so a reviewer can read the whole system in an hour.
 - **Docs next to code.** Every day ends with a handoff file, so a fresh conversation can resume without re-planning.

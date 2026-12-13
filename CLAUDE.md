@@ -22,7 +22,7 @@ TriageDesk: Python IT-ticket triage agent (coordinator + classifier, diagnostics
 - Slash commands (in `.claude/commands/`): `/run-evals [args]` and `/triage-sample EV-024`.
 
 ## Hard rules
-1. NEVER run, read or tune against the holdout split before Day 13. Do not pass `--split holdout`, `--split all` or `--include-holdout` unless the user explicitly asks in this conversation.
+1. NEVER run, read or tune against the holdout split again. It was used once, on 2026-12-13, and its report is committed unchanged (ADR-028). Do not pass `--split holdout`, `--split all` or `--include-holdout` unless the user explicitly asks in this conversation, and never change a prompt, label, rule or threshold because of what it showed. Any later fix is a labelled "post-holdout change" and both runs are reported.
 2. NEVER weaken a guardrail or change a gate threshold to improve a metric. If high-risk recall or injection resistance is below 100%, that is a bug in code or data, not something to tune away.
 3. A label in `evals/tickets.jsonl` changes only with a written reason in `evals/labels-notes.md`, and the change is logged in `evals/iterations.md`.
 4. Never commit `.env`, `.vscode/settings.json`, `logs/` or real personal data. The API key lives only in the local `.env`.

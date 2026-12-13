@@ -1,8 +1,8 @@
-# TriageDesk - UI, User Flow and Low-Fidelity Wireframes (v1.0)
+# TriageDesk - UI, User Flow and Low-Fidelity Wireframes (v1.0, as built)
 
 | | |
 |---|---|
-| **Status** | Final for v1.0 (Day 2, revision 1.1). No UI code exists yet; this is the contract for Day 12 |
+| **Status** | Final for v1.0. Written on Day 2 as the contract; **built on Day 12, checked live on Day 13 and synchronised on Day 14 (revision 1.2)**. See section 14 for what the page does exactly |
 | **Scope** | One static page served at `/`, plus the trace view on that same page |
 | **Companion docs** | `API.md` (endpoints, error codes), `SCHEMA.md` (`TriageResult`), `ARCHITECTURE.md` |
 | **Stack** | Plain HTML, CSS and vanilla JavaScript. No framework, no build step, no `innerHTML` (all text via `textContent`) |
@@ -329,16 +329,28 @@ The label text alone carries the meaning; colour and icon are redundant cues.
 - Respects `prefers-color-scheme` with a light and a dark token set; no theme toggle.
 - No inline scripts or styles (CSP `default-src 'self'`); no third-party fonts, scripts or analytics.
 
-## 12. Acceptance checklist for Day 12
+## 12. Acceptance checklist (result)
 
-- [ ] All five states and five error states reachable and verified
-- [ ] 8 samples load; each fills all three fields
-- [ ] Outcome badge shows text, icon and colour for all three outcomes
-- [ ] Trace shows steps, tool calls, guardrail hits, tokens, cost, latency
-- [ ] Phone width (320 px) and keyboard-only pass
-- [ ] `grep innerHTML app.js` finds nothing
-- [ ] Screenshots captured for README: AUTO, PENDING with guardrail hit, ESCALATED phishing, 429, phone
+- [x] All five states and five error states reachable and verified (E2, the rate-limit banner, in a real browser; E3 live through the API; E1, E4 and E5 by offline tests and a headless browser)
+- [x] 8 samples load; each fills all three fields
+- [x] Outcome badge shows text, icon and colour for all three outcomes
+- [x] Trace shows steps, tool calls, guardrail hits, tokens, cost, latency
+- [x] Phone width passes (320 px in a headless browser, 375 px in browser dev tools, and one real Android phone on the live site); keyboard-only use was not tested by hand, but every control is a native label, input, button or `<details>`
+- [x] `grep innerHTML app.js` finds nothing (a test enforces it)
+- [x] Screenshots captured for the README (`docs/assets/`): AUTO, PENDING with a guardrail confirmation, ESCALATED phishing, 429
 
 ## 13. What the UI deliberately does not do
 
 No authentication, no stored history, no editing of mock data, no streaming of partial results (one request, one response), no thread input (FR-86), no downloads, no analytics. Each is cheap to describe and expensive to build; none supports the job-application goal better than a reliable single-page demo.
+
+## 14. As built (revision 1.2, Day 14)
+
+The page follows the wireframes and the copy deck word for word. Differences and additions:
+
+- **Result card:** badge, a one-line summary (`category | severity | confidence`), "Affected:", then either "Message to requester (from KB-xxx)" or "Handoff to service desk", then "Why this outcome". Reasons that start with `ERR:` are shown as "Internal problem: ...".
+- **Guardrails that acted:** one row per hit, written once (the rule id is not repeated when the message already starts with it), with "from -> to", or "recorded, outcome stays X" for G5 and G6 hits that did not change the outcome.
+- **Trace:** one collapsible block (`Trace (7 steps)`) with one collapsible item per step and its time in ms; the step detail is shown as plain text JSON. The diagnostics step has a table of tool calls (tool, arguments, ok, error, ms). A totals line shows tokens in and out, cache reads, the cost and the seconds. The ticket id is a small caption.
+- **After an error** the previous result stays on screen instead of being cleared.
+- **429:** the notice counts down from the `Retry-After` value and the button stays disabled until it reaches zero.
+- **Fonts:** an explicit sans-serif stack (`-apple-system`, Segoe UI, Roboto, Helvetica Neue, Arial) because the page rendered in a serif font on one Android phone. The change is deployed but has not been re-checked on that phone.
+- **Not done:** a favicon request used to log a 404; `favicon.svg` now exists. There is no theme toggle (the page follows the system setting) and no history.

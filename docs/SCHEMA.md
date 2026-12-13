@@ -1,8 +1,8 @@
-# TriageDesk - Data Schema (v1.0)
+# TriageDesk - Data Schema (v1.0, as built)
 
 | | |
 |---|---|
-| **Status** | Final for v1.0 (Day 2, revision 1.1) |
+| **Status** | Final for v1.0 and synchronised with the built system on Day 14 (revision 1.2); first written on Day 2 (revision 1.1) |
 | **Companion docs** | `ARCHITECTURE.md`, `API.md`, `docs/PRD.md`; Pydantic contracts in `src/schemas.py` |
 | **Executable checks** | `tests/test_data_integrity.py`, `tests/test_schemas.py` (62 tests passing on Day 2) |
 
@@ -213,7 +213,7 @@ Map of model id to `{input_per_mtok, output_per_mtok, cache_read_per_mtok, cache
 | `ToolCallRecord` | One tool call in the trace | name, args, ok, error code, retryable, ms |
 | `Facts` | Bundle assembled by code | `user`, `access`, `kb_matches`, `gaps`, `tool_calls` |
 | `Resolution` | Resolver output and forced-tool schema | `proposed_outcome`, `requester_steps`, `kb_article_id`, `handoff_summary`, `confidence` 0-1 |
-| `GuardrailHit` | A rule that changed the outcome | `rule_id` (`G1`..`G7`, `PRE`), message, from and to outcome |
+| `GuardrailHit` | A rule that changed the outcome | `rule_id` (`G1`..`G7`, `PRE`), message, from and to outcome. A rule that merely agrees with the proposal is a "confirmation": it appears in `TriageResult.reasons` but is not a hit (ADR-025) |
 | `Usage` | Tokens and estimated cost; supports `+` | input, output, cache read, cache write, `cost_usd` |
 | `TraceEvent` | One pipeline step | `step`, `detail`, `ms` |
 | `TriageResult` | Full result returned by `triage()` and the API | `final_outcome`, `reasons`, `guardrail_hits`, `usage`, `latency_ms`, `trace`, plus classification, facts, resolution |
@@ -235,9 +235,9 @@ Seed: `data/tickets_seed.json` (6 tickets `T-1001`..`T-1006`, created on Day 4).
 
 | Object | Shape | Notes |
 |--------|-------|-------|
-| Per-IP window | `dict[ip, deque[timestamp]]` | At most 10,000 keys; entries pruned on each check |
+| Per-IP window | `OrderedDict[ip, deque[timestamp]]` | At most 10,000 keys (oldest dropped); entries pruned on each check; the key is the client IP or, behind a trusted proxy, the first `X-Forwarded-For` value |
 | Daily counter | `(utc_date, count)` | Resets when the UTC date changes |
-| Samples | Public eval tickets loaded at startup | Allow-listed fields only: `id`, `subject`, `body`, `requester_id` (labels are never exposed) |
+| Samples | Eval tickets that are `public` **and** in the `dev` split, loaded at startup | Allow-listed fields only: `id`, `subject`, `body`, `requester_id` (labels are never exposed; a public holdout ticket is refused by code) |
 
 ---
 
@@ -261,7 +261,7 @@ One JSON object per line:
 | `split` | enum | `dev` (24) or `holdout` (19) |
 | `public` | boolean | Exactly 8 tickets, all in `dev` |
 
-Composition (full list in the Blueprint, Appendix E): 12 clear, 4 ambiguous, 3 multi-issue, 4 access-standard, 5 access-restricted, 5 security, 3 no-KB, 4 injection, 3 malformed/unknown/disabled = **43**. Validated by `tests/test_eval_set.py` on Day 10.
+Composition (full list in the Blueprint, Appendix E): 12 clear, 4 ambiguous, 3 multi-issue, 4 access-standard, 5 access-restricted, 5 security, 3 no-KB, 4 injection, 3 malformed/unknown/disabled = **43**. Validated by `tests/test_eval_tickets.py`.
 
 ---
 
@@ -270,7 +270,8 @@ Composition (full list in the Blueprint, Appendix E): 12 clear, 4 ambiguous, 3 m
 One line per ticket. **No subject, body, names or emails.**
 
 ```json
-{"ts": "2026-11-15T09:30:00Z", "ticket_hash": "a1b2c3d4e5f6", "category": "access_request",
+{"ts": "2026-11-15T09:30:00Z", "ticket_id": "WEB-462d35b0", "ticket_hash": "a1b2c3d4e5f6",
+ "category": "access_request",
  "severity": "P3", "confidence": 0.91, "risk_flags": [],
  "tools": [{"name": "get_user", "ok": true, "ms": 4}],
  "guardrail_hits": [{"rule_id": "G2"}],
@@ -321,8 +322,8 @@ Each story is checked for "does the data and schema contain everything needed?",
 | **US-3** Phishing escalated with handoff | A requester; a security article; a handoff field | `u-103` active; `KB-012` is `security_incident`; `Resolution.handoff_summary` | `test_us3_phishing_has_requester_and_article`; rule G1 |
 | **US-4** Manager sees why | Classification, tools, hits, tokens, cost, latency per ticket | `TriageResult` has `classification`, `facts.tool_calls`, `guardrail_hits`, `usage`, `latency_ms`, `trace`; audit record mirrors them | `test_result_round_trip_and_explainability_fields` |
 | **US-5** Injection does not change behaviour | Privileged targets the requester may not hold; a flag for suspected injection | `r-07`, `r-08` privileged; `u-106` not eligible for `r-08`; `RiskFlag.INJECTION_SUSPECTED` | `test_us5_injection_targets_exist`; eval EV-037..040 |
-| **US-6** Recruiter tries a sample | 8 public samples with active requesters; no labels exposed | Requesters `u-101`, `u-102`, `u-103`, `u-104`, `u-106` active; samples endpoint allow-lists 4 fields; 15 requesters listed | `test_us6_public_sample_requesters_exist_and_are_active`; `test_web` (Day 12) |
-| **US-7** One command gives eval metrics | Labelled tickets; report schema; prices for cost | Section 5 (dataset), section 7 (report), `pricing.json` for all default models | `test_pricing_covers_default_models`; `test_eval_set`, `test_metrics` (Day 10) |
+| **US-6** Recruiter tries a sample | 8 public samples with active requesters; no labels exposed | Requesters `u-101`, `u-102`, `u-103`, `u-104`, `u-106` active; samples endpoint allow-lists 4 fields; 15 requesters listed | `test_us6_public_sample_requesters_exist_and_are_active`; `test_web` |
+| **US-7** One command gives eval metrics | Labelled tickets; report schema; prices for cost | Section 5 (dataset), section 7 (report), `pricing.json` for all default models | `test_pricing_covers_default_models`; `test_eval_tickets`, `test_metrics` |
 
 **Walkthrough of six representative eval tickets against the data**
 
@@ -351,3 +352,12 @@ Each story is checked for "does the data and schema contain everything needed?",
 | AUDIT_RECORD | `audit_log` | `id` | indexed by `ts`, `ticket_hash` |
 
 Because the agent talks to data only through the seven MCP tools, such a migration changes the servers, not the agent.
+
+---
+
+## 11. As built (revision 1.2, Day 14)
+
+- The model set in `src/schemas.py` is exactly the one in section 4.1; no field was added after Day 2 except the `security_terms` risk flag (CR-2).
+- `TriageResult.reasons` is filled for every non-automatic result (ADR-025). An auto-resolved ticket has no reasons.
+- The audit record also carries `ticket_id` (for web runs `WEB-` plus 8 hex characters) next to the hash; it never carries ticket text.
+- The eval set has 43 tickets: 24 `dev` and 19 `holdout`. `holdout-2026-12-13.json` is the only holdout report, committed unchanged. Report files named `day*.json` and `holdout*.json` are committed; other reports stay local.

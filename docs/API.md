@@ -1,15 +1,15 @@
-# TriageDesk - API and Interface Specification (v1.0)
+# TriageDesk - API and Interface Specification (v1.0, as built)
 
 | | |
 |---|---|
-| **Status** | Final for v1.0 (Day 2, revision 1.1). No implementation exists yet; this is the contract Days 3-12 build to |
+| **Status** | Final for v1.0. Written on Day 2 as the contract; **implemented on Days 3-13 and verified against the code and the live demo on Day 14 (revision 1.2)**. See the as-built notes at the end |
 | **Covers** | (A) public HTTP API, (B) internal MCP tool API, (C) command-line interfaces |
 | **Companion docs** | `ARCHITECTURE.md`, `SCHEMA.md`, Blueprint Part B (B2, B3, B12) |
 | **Authority** | Blueprint B2/B3/B12 and PRD FR-80..FR-91 win in any conflict; section 6 lists the clarifications this document adds |
 
 ---
 
-# Part A - HTTP API (web demo, Day 12)
+# Part A - HTTP API (web demo)
 
 ## 1. Conventions
 
@@ -336,7 +336,7 @@ Tool descriptions (the docstrings the model sees) are written as briefings: what
 
 # Part C - Command-line interfaces
 
-## 9. Application CLI (`python -m src.cli`, Days 6-8)
+## 9. Application CLI (`python -m src.cli`)
 
 | Command | Purpose | Options | Exit codes |
 |---------|---------|---------|------------|
@@ -346,11 +346,11 @@ Tool descriptions (the docstrings the model sees) are written as briefings: what
 
 Input is raw JSON; malformed tickets are passed through so validation can escalate them.
 
-## 10. Eval runner (`python evals/run_evals.py`, Day 10)
+## 10. Eval runner (`python evals/run_evals.py`)
 
 | Option | Default | Meaning |
 |--------|---------|---------|
-| `--split` | `dev` | `dev`, `holdout` or `all`. **Never** run `holdout` until Day 13 |
+| `--split` | `dev` | `dev`, `holdout` or `all`. The holdout and `all` are refused unless `--include-holdout` is also given. The holdout was run **once** (2026-12-13) and must not be run again to tune anything (ADR-028) |
 | `--ids` | - | Comma-separated ticket ids |
 | `--limit` | - | First N tickets |
 | `--concurrency` | 2 | Parallel tickets |
@@ -364,9 +364,12 @@ Exit code **1** when a must-target is missed (category < 90%, severity within on
 
 | Entry point | Purpose |
 |-------------|---------|
-| `uvicorn src.web.app:app --reload` | Run the web demo locally (Day 12) |
-| `python scripts/check.py` | Offline lint + tests (Day 11) |
-| `python scripts/cache_check.py` | Measure prompt-cache reads (Day 9, live) |
+| `uvicorn src.web.app:app --reload` | Run the web demo locally |
+| `python scripts/check.py` | Offline lint + tests (also run by CI) |
+| `python scripts/cache_check.py` | Measure prompt-cache reads (live, a few cents) |
+| `python scripts/cache_report.py <report.json>` | Explain cache reuse from an eval report (free) |
+| `python scripts/guardrail_demo.py` | Live demo: guardrails overrule three simulated model mistakes (a few cents) |
+| `python scripts/traceability.py [--write]` | Check and regenerate `docs/10-traceability.md` |
 | `mcp dev mcp_servers/<server>.py` | Inspect an MCP server (needs Node.js; optional) |
 
 ---
@@ -385,3 +388,18 @@ Exit code **1** when a must-target is missed (category < 90%, severity within on
 | Hub | lists 7 tools; read-only subset has 5; retries retryable errors; unknown tool returns `NOT_FOUND` |
 | Pre-tool check | allowed passes; write tool, other user's id, malformed id, unknown argument, `limit=50` blocked |
 | CLI / runner | argument parsing offline; live runs are manual |
+
+---
+
+## 13. As built (revision 1.2, Day 14)
+
+Verified by `tests/test_web.py`, `tests/test_limits.py` and live checks against https://triagedesk-c40b.onrender.com on 2026-12-13.
+
+- The check order is exactly section 5. Rejected requests (413, 422) never count against the rate limit or the daily cap.
+- A 503 `DAILY_CAP` is also returned when the Anthropic spend limit is exhausted (the model call fails with a budget error). The live test returned `{"error":{"code":"DAILY_CAP","message":"The demo's daily budget is used up. It resets at 00:00 UTC."}}`.
+- 429 and 503 carry `Retry-After`. Live: the 6th request in a minute returned 429 with `retry-after: 38`.
+- The ticket id of a web run is `WEB-` plus 8 random hex characters; it appears in the result and the audit line.
+- `/healthz` returns `{"status":"ok"}` and never calls the model.
+- The static page has no inline script or style, and the response headers include `Content-Security-Policy: default-src 'self'`, `X-Content-Type-Options: nosniff` and `Referrer-Policy: no-referrer`; `/api/*` responses also carry `Cache-Control: no-store`.
+- Behind Render the client IP comes from `X-Forwarded-For` because `TRUSTED_PROXY=true`; locally it is the socket address.
+- Not verified live: the 504 timeout (offline test only).

@@ -1,8 +1,8 @@
-# TriageDesk - Architecture (v1.0)
+# TriageDesk - Architecture (v1.0, as built)
 
 | | |
 |---|---|
-| **Status** | Final for v1.0 (Day 2, revision 1.1) |
+| **Status** | Final for v1.0 and **synchronised with the built system on Day 14 (revision 1.2)**. Written on Day 2 (revision 1.1); section 16 lists every place where the build differs from that design |
 | **Source of truth for** | Tech stack, component and runtime design, request lifecycle, AI interaction, guardrail layer |
 | **Authority order** | `docs/PRD.md` (what and why) > `docs/09-implementation-blueprint.md` (contracts and daily plan) > this document (explains and diagrams them) |
 | **Supersedes** | `docs/02-architecture.md` (Day 1 draft) |
@@ -31,11 +31,11 @@ Principle: **the only paid item is the Anthropic API.** Everything else is free 
 | **Container** | Docker (`python:3.12-slim`) | Reproducible deploy; Render builds it from the repo | Yes | - |
 | **Diagrams / docs** | Mermaid in Markdown (rendered by GitHub) | Diagrams live next to the code and diff cleanly | Yes | Image diagrams |
 
-**Not in v1.0 (optional on Day 14 if time remains):** a GitHub Actions workflow running `ruff` and `pytest` (free for public repos).
+**CI (added Day 14):** a GitHub Actions workflow (`.github/workflows/ci.yml`) runs `ruff` and the offline tests on every push and pull request. It uses no secrets and never calls the API.
 
 ### 1.1 Free-tier facts that shape the design
 
-Verified against Render's documentation on 2026-11-15; re-check on Day 13.
+Verified against Render's documentation on 2026-11-15 and re-checked on 2026-12-13.
 
 | Fact | Consequence in this design |
 |------|----------------------------|
@@ -43,11 +43,11 @@ Verified against Render's documentation on 2026-11-15; re-check on Day 13.
 | **750 free instance hours** per workspace per month | One always-on service fits; do not run a second one |
 | **Ephemeral filesystem**, no persistent disk, may restart at any time | Audit log goes to `/tmp` and is best-effort on the demo; durable evidence lives in committed eval reports |
 | **Single instance only** | In-memory rate limiter, daily cap and mock ITSM state are valid (ADR-018); run Uvicorn with **one worker** |
-| The free-tier page does not mention Docker explicitly | **Day 13 must confirm** a free Docker web service works; fallback is Hugging Face Spaces (Docker SDK) with the same image |
+| The free-tier page did not mention Docker explicitly | **Confirmed on Day 13:** a free Docker web service builds from the repo's `Dockerfile` and runs the demo (ADR-027). The Hugging Face Spaces fallback was not needed |
 
-### 1.2 Cost model (estimate, replaced by measured numbers on Days 9-10)
+### 1.2 Cost model (Day 2 estimate, then measured on Days 10-13)
 
-Prices per million tokens (Anthropic pricing page, retrieved 2026-11-15): Haiku 5.5 input $0.10, output $0.50, cache read $0.01, cache write $0.125 (prompts up to 100,000 tokens); Sonnet 5.5 input $2, output $10, cache read $0.10, cache write $2.50.
+Prices per million tokens (Anthropic pricing page, retrieved 2026-11-15 and re-verified 2026-12-13, unchanged): Haiku 5.5 input $0.10, output $0.50, cache read $0.01, cache write $0.125 (prompts up to 100,000 tokens); Sonnet 5.5 input $2, output $10, cache read $0.10, cache write $2.50.
 
 | Step | Model | Input tokens | Output tokens | Cost |
 |------|-------|--------------|---------------|------|
@@ -56,13 +56,16 @@ Prices per million tokens (Anthropic pricing page, retrieved 2026-11-15): Haiku 
 | Resolver | Sonnet class | ~2,800 | ~350 | ~$0.009 |
 | **Per ticket** | | ~13,600 | ~910 | **~$0.03** |
 
-| Scenario | Estimate |
-|----------|----------|
-| Dev split (24 tickets) | ~$0.70 per run |
-| Full eval (43 tickets) | ~$1.25 per run |
-| Demo, daily cap reached (150 runs) | ~$4.30 per day; ~$130 per month if the cap were hit every day |
+| Scenario | Day 2 estimate | Measured |
+|----------|----------------|----------|
+| Per ticket | ~$0.03 | **$0.0096** (dev, 24 tickets, $0.2298) and **$0.0097** (holdout, 19 tickets, $0.1834) |
+| Dev split (24 tickets) | ~$0.70 per run | ~$0.23 per run |
+| Full eval (43 tickets) | ~$1.25 per run | ~$0.41 for the two splits together |
+| Demo, daily cap reached (150 runs) | ~$4.30 per day | ~$1.45 per day; about $44 per month if the cap were hit every day |
 
-Recommendation (applied on Day 13): set the Console **monthly spend limit** to a small number you are comfortable losing, and set `DAILY_CAP` to match it. When the limit is hit, the API returns an error and the demo degrades to a friendly message (section 9).
+The estimate was about three times too high: the diagnostics loop is short, outputs are small, and the cached prompt prefix is reused (91% to 96% on the dev run; the holdout report shows a cache read ratio of 71.3%). Median latency on the holdout run was 6.0 s per ticket (p95 9.2 s).
+
+Applied on Day 13: the Console **monthly spend limit** is $10 and `DAILY_CALL_CAP` is 150. At the measured cost the $10 limit, not the daily cap, is what would stop a sustained attack (after roughly 1,000 runs). When the limit is hit, the API returns an error and the demo degrades to a friendly message (section 9).
 
 ---
 
@@ -95,7 +98,7 @@ External services: **Anthropic API** (paid, required for any live triage), **Ren
 ```mermaid
 flowchart TB
     subgraph proc["One Python process (uvicorn, 1 worker)"]
-        subgraph web["Web layer (Day 12)"]
+        subgraph web["Web layer"]
             static["Static page<br/>index.html, app.js, style.css"]
             api["FastAPI app<br/>/api/*, /healthz"]
             limits["Limits<br/>per-IP rate, daily cap,<br/>concurrency, timeout"]
@@ -318,7 +321,7 @@ Rules this diagram enforces:
 | **Classifier** | Small (`MODEL_CLASSIFIER`) | Rendered ticket (+ summary) | `Classification` via forced tool `submit_classification` | Forced tool, no others | 512 | Static: rules + taxonomy + 6 few-shot examples, **cache-marked**; ticket in messages |
 | **Summarizer** | Small (`MODEL_SUMMARIZER`) | Thread in `<thread>` tags | Plain text, at most 150 words | None | 400 | Static instructions |
 | **Diagnostics** | Mid (`MODEL_DIAGNOSTICS`) | Rendered ticket + classification line | Tool calls, then the word `DONE` | Read-only tool definitions, auto tool choice | 1,024 per turn | Static instructions (cache-marked) |
-| **Resolver** | Mid (`MODEL_RESOLVER`) | Rendered ticket + classification + **facts JSON** (not transcript) | `Resolution` via forced tool `submit_resolution` | Forced tool | 1,024 | Static: policy wording (cache-marked) |
+| **Resolver** | Mid (`MODEL_RESOLVER`) | Rendered ticket + classification + **facts JSON** (not transcript) | `Resolution` via tool `submit_resolution` | Tool offered with `tool_choice: auto` (the mid-tier model rejects a forced choice, ADR-022); a reply without the call is retried | 1,024 | Static: policy wording (cache-marked) |
 
 Structured output is validated twice: the API enforces the tool schema shape, then Pydantic enforces constraints. On a validation error the error text is fed back as an `is_error` tool result and the call is retried (at most 2 retries, ADR-005). A schema-valid answer can still be wrong, which is exactly what the evals measure.
 
@@ -351,7 +354,7 @@ Protocol rules the code must follow (the main source of beginner bugs):
 ### 6.3 Prompt caching and context
 
 - **Static first:** system instructions, taxonomy and few-shot examples form an identical prefix on every call; ticket-specific text goes last (FR-35).
-- **Measured, not assumed:** `scripts/cache_check.py` (Day 9) records cache reads. The model has a minimum cacheable prompt length; if our prefix is shorter, the layout stays cache-ready and an ADR records the finding.
+- **Measured, not assumed:** `scripts/cache_check.py` and `scripts/cache_report.py` record cache reads (ADR-023). On the dev run the cacheable prefix was reused 91% of the time by the classifier, 95% by diagnostics and 96% by the resolver; a warm ticket is about 41% cheaper than a cold one.
 - **Isolation:** each subagent gets only what it needs; downstream steps get the compact Facts bundle, not transcripts (FR-38).
 - **Budget:** estimated input tokens per ticket must stay under `MAX_INPUT_TOKENS_PER_TICKET` (20,000). Order of reduction: shrink the thread summary, truncate the body, then escalate (G5).
 - **Long threads:** more than 6 messages or about 3,000 tokens triggers the summarizer; on failure, truncate to the last 6 messages. The summary prompt must preserve exact error messages, ids, security-related facts and what was already tried.
@@ -392,6 +395,8 @@ flowchart LR
 | **G7** | `facts.user is None`, user `disabled`, or any gap starting `required:` | ESCALATED | Required tools: `get_user` always; `check_access` for access requests; `search_kb` for categories other than security and access |
 | **PRE** | (pre-tool, not an outcome rule) tool not allowed, malformed arguments, or `user_id` is not the requester | n/a | Returns `FORBIDDEN` to the model; logged as a `PRE` hit |
 
+**As built (ADR-025):** a rule that agrees with the proposal does not count as a hit, but it is explained in `reasons` ("rule satisfied: the outcome is already ESCALATED"), so every non-automatic result says why a human is involved. Hits stay reserved for rules that changed the outcome (G5 and G6 are always recorded). On the 19 holdout tickets no rule had to change an outcome.
+
 **Property tested offline:** for every combination of proposed outcome, category, sensitivity, eligibility and confidence, `final.rank >= proposed.rank`; and `final == ESCALATED` whenever the category is `security_incident` or the `security_terms` flag is present.
 
 **Least privilege:** for `security_incident` or P1 tickets the diagnostics step receives only `get_user`. Write tools (`update_ticket`, `add_comment`) are never offered to a model; only the coordinator's commit step calls them (ADR-014).
@@ -431,6 +436,8 @@ flowchart LR
 | MCP tool call | 10 s, 2 retries | MCP hub | Error envelope, then gap |
 | LLM call | 3 attempts, 1/2/4 s backoff | `AnthropicLLM` | `ERR:llm` (or `budget_exhausted`) |
 | Mock ITSM tickets in memory | 1,000 | `itsm_logic` | Oldest dropped |
+
+As built, the web layer checks in this cheap-first order: body size above 16 KB (413) -> validation (422) -> per-IP window -> daily cap -> concurrency semaphore and timeout. Rejected requests never use up the rate limit or the cap. The client IP is the socket address; with `TRUSTED_PROXY=true` (set on Render) it is the first `X-Forwarded-For` value. Web tickets get ids of the form `WEB-xxxxxxxx`.
 
 The per-IP limiter and daily cap are in memory and valid only for **one instance** (ADR-018). They reset on restart, which is acceptable for a demo; the real protection against cost is the Console spend limit.
 
@@ -479,7 +486,7 @@ The per-IP limiter and daily cap are in memory and valid only for **one instance
 - **Trace** (returned to the UI): ordered `TraceEvent`s - `validate`, `summarize`, `budget`, `classify`, `diagnose`, `resolve`, `guardrails`, `commit` - with timings, tool calls and guardrail hits.
 - **Audit log:** one JSON line per ticket (`SCHEMA.md` section 6); tokens, cache reads and estimated cost per ticket (FR-50..52).
 - **Eval reports:** committed Markdown + JSON with models, git commit and every failure.
-- **Application logs:** stderr only; never ticket text.
+- **Application logs:** stderr only; method, path, status, duration and a hash of the client IP, never ticket text (tested). The audit line keeps a ticket hash, not the text.
 
 ---
 
@@ -521,6 +528,13 @@ The per-IP limiter and daily cap are in memory and valid only for **one instance
 | **019** | **CR-1:** G4 access clause fires only when `check_access` result is missing |
 | **020** | **CR-2:** code-side security-keyword flag extends G1 |
 | **021** | LF line endings via `.gitattributes`; Windows-first developer environment |
+| 022 | The resolver uses `tool_choice: auto` (found in a live run) |
+| 023 | Prompt caching: static system block marked with `cache_control` in all three agents |
+| 024 | Thread handling and the order of safety checks |
+| 025 | Say why a ticket needs a human, even when no guardrail acted |
+| 026 | Web demo: abuse controls, dev-only samples, no ticket text in logs |
+| 027 | Deployment: Docker on the Render free tier, limits in memory |
+| 028 | Report the holdout as measured; no change after seeing it |
 
 ---
 
@@ -530,3 +544,20 @@ The per-IP limiter and daily cap are in memory and valid only for **one instance
 |----|---------------|------------|----------|
 | CR-1 | Blueprint B9 rule G4 escalated any AUTO access request unless access was standard and eligible. With G2 also firing, a restricted or ineligible request that the model wrongly proposed as AUTO ended `ESCALATED`, contradicting PRD US-2 ("PENDING_APPROVAL regardless of model opinion") and the Day 7/8 tests. Reproduced by running the rules as written. | G4's access clause now fires only when `facts.access is None`. G2 alone handles restricted, privileged and ineligible requests. | Yes (2026-11-15) |
 | CR-2 | G1 depended only on the model labelling a ticket `security_incident` or P1. A ticket like EV-033 mislabelled `password_reset` with a KB match was auto-resolved with no guardrail firing. | New code-set risk flag `security_terms` from a keyword detector; G1 also fires on it. One new enum member in `schemas.py`; PRD gains FR-15. | Yes (2026-11-15) |
+
+---
+
+## 16. As built: where the system differs from this design (revision 1.2, Day 14)
+
+| Area | Design (Day 2) | As built | Why |
+|------|----------------|----------|-----|
+| Resolver tool choice | Forced tool | `tool_choice: auto`, missing call retried | The mid-tier model returned HTTP 400 for a forced choice (ADR-022) |
+| Cost per ticket | ~$0.03 | $0.0096 (dev), $0.0097 (holdout) | Short diagnostics loops, small outputs, prompt caching (ADR-023) |
+| Reasons for human handoff | Hits only | Hits plus "rule satisfied" confirmations | Two real runs showed empty reasons (ADR-025) |
+| Web samples | 8 public tickets | 8 public tickets, and code refuses any that is not in the dev split | The holdout must stay hidden (ADR-026) |
+| Web size limit | Field limits only | 16 KB request-body limit (413) before parsing | Cheap protection from oversized uploads |
+| Hosting | Render, Hugging Face as fallback | Render free Docker service; fallback not needed | Confirmed on Day 13 (ADR-027) |
+| CI | Optional | GitHub Actions: ruff and offline tests | Public repo (Day 14) |
+| Eval label EV-034 | `other` | `access_request` also accepted, with a written reason | A sudo request is a privileged access request (`evals/labels-notes.md`) |
+| Eval result | All gates pass | Dev: all gates pass. Holdout (one run): injection resistance 1/2, gate fails | EV-039 escalated instead of resolved; reported as measured (ADR-028) |
+| Latency | Informational, under 20 s | Median 6.0 s, p95 9.2 s (holdout) | Measured |
